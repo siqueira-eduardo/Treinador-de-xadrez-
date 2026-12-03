@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Board, type BoardMove } from '../components/Board'
 import { MoveList } from '../components/MoveList'
 import { Chess, winPercent } from '../lib/chess'
 import { engine, lineToCp } from '../lib/engine'
 import { update, useStore } from '../lib/store'
 import { FISCHER_GAMES, FISCHER_PRINCIPLES, type FischerGame } from '../data/fischer'
+import { OPENINGS } from '../data/openings'
+
+const FISCHER_LINES = OPENINGS.filter((l) => l.group === 'fischer').length
 
 export default function Fischer() {
   const progress = useStore((s) => s.fischer)
@@ -38,9 +42,12 @@ export default function Fischer() {
             </div>
           ))}
         </div>
-        <p className="muted small">
-          As aberturas dele (Ruy Lopez, Ataque Fischer–Sozin, Najdorf e Índia do Rei) estão em <strong>Aberturas → Repertório do Fischer</strong>.
-        </p>
+        <div className="actions">
+          <Link className="btn primary" to="/aberturas?grupo=fischer">
+            ♔ Aberturas do Fischer ({FISCHER_LINES} linhas) →
+          </Link>
+        </div>
+        <p className="muted small">Ruy Lopez, Ataque Sozin, Winawer e Caro-Kann de brancas; Najdorf (com o Peão Envenenado), Índia do Rei e Grünfeld de pretas.</p>
       </section>
 
       <section className="card">

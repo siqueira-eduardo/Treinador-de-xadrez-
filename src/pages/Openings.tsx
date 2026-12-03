@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Board, type BoardMove } from '../components/Board'
 import { MoveList } from '../components/MoveList'
 import { Chess, todayKey } from '../lib/chess'
@@ -11,6 +12,14 @@ export default function Openings() {
   const progress = useStore((s) => s.openings)
   const [sel, setSel] = useState<{ line: OpeningLine; mode: Mode } | null>(null)
   const [queue, setQueue] = useState<string[]>([])
+  const [params] = useSearchParams()
+  const grupo = params.get('grupo')
+
+  // ?grupo=fischer (vindo da área Fischer): rola até o grupo
+  useEffect(() => {
+    if (!grupo || sel) return
+    document.getElementById('grupo-' + grupo)?.scrollIntoView({ block: 'start' })
+  }, [grupo, sel])
 
   const today = todayKey()
   const dueLines = OPENINGS.filter((l) => progress[l.id] && progress[l.id].due <= today)
@@ -68,8 +77,20 @@ export default function Openings() {
         </div>
       </section>
 
+      <nav className="group-nav" aria-label="Grupos de aberturas">
+        {OPENING_GROUPS.map((g) => (
+          <button
+            key={g.id}
+            className={'chip' + (g.id === 'fischer' ? ' fischer' : '')}
+            onClick={() => document.getElementById('grupo-' + g.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            {GROUP_SHORT[g.id]}
+          </button>
+        ))}
+      </nav>
+
       {OPENING_GROUPS.map((g) => (
-        <section key={g.id} className="card">
+        <section key={g.id} id={'grupo-' + g.id} className="card group-section">
           <h2>{g.title}</h2>
           <p className="muted">{g.intro}</p>
           <div className="line-list">
@@ -101,6 +122,14 @@ export default function Openings() {
       ))}
     </div>
   )
+}
+
+const GROUP_SHORT: Record<OpeningLine['group'], string> = {
+  brancas: 'De brancas (1.e4)',
+  'pretas-e4': 'Pretas contra 1.e4',
+  'pretas-d4': 'Pretas contra 1.d4',
+  armadilhas: 'Armadilhas',
+  fischer: '♔ Repertório do Fischer',
 }
 
 function previewMoves(moves: string[], n: number) {
