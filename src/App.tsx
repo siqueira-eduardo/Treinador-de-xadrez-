@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState, type ComponentType } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useStore } from './lib/store'
 import Onboarding from './pages/Onboarding'
@@ -6,14 +6,67 @@ import Dashboard from './pages/Dashboard'
 import { AccountOverlays, SyncBadge } from './components/Account'
 import { Icon, type IconName } from './components/Icon'
 
-// cada área só é baixada quando aberta (app mais leve no celular)
-const Puzzles = lazy(() => import('./pages/Puzzles'))
-const Play = lazy(() => import('./pages/Play'))
-const Analysis = lazy(() => import('./pages/Analysis'))
-const Openings = lazy(() => import('./pages/Openings'))
-const Endgames = lazy(() => import('./pages/Endgames'))
-const Settings = lazy(() => import('./pages/Settings'))
-const Fischer = lazy(() => import('./pages/Fischer'))
+// Cada área é um arquivo separado: o app abre rápido e as outras telas
+// são baixadas logo depois, em segundo plano (troca de aba instantânea e uso sem internet).
+const PAGES = {
+  Puzzles: () => import('./pages/Puzzles'),
+  Play: () => import('./pages/Play'),
+  Analysis: () => import('./pages/Analysis'),
+  Openings: () => import('./pages/Openings'),
+  Endgames: () => import('./pages/Endgames'),
+  Settings: () => import('./pages/Settings'),
+  Fischer: () => import('./pages/Fischer'),
+}
+
+// Se o site foi atualizado com o app aberto, a tela antiga pode não existir mais: recarrega uma vez.
+function lazyPage(load: () => Promise<{ default: ComponentType }>) {
+  return lazy(() =>
+    load().catch((err: unknown) => {
+      const key = 'treinador-reload-at'
+      const last = Number(sessionStorage.getItem(key) || 0)
+      if (Date.now() - last > 30_000) {
+        sessionStorage.setItem(key, String(Date.now()))
+        location.reload()
+        return new Promise<never>(() => {})
+      }
+      throw err
+    }),
+  )
+}
+
+const Puzzles = lazyPage(PAGES.Puzzles)
+const Play = lazyPage(PAGES.Play)
+const Analysis = lazyPage(PAGES.Analysis)
+const Openings = lazyPage(PAGES.Openings)
+const Endgames = lazyPage(PAGES.Endgames)
+const Settings = lazyPage(PAGES.Settings)
+const Fischer = lazyPage(PAGES.Fischer)
+
+function usePreloadPages() {
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (conn?.saveData) return // modo economia de dados: baixa só o que abrir
+    let t = 0
+    let cancelled = false
+    const run = () => {
+      for (const load of Object.values(PAGES)) load().catch(() => {})
+      // banco de puzzles para treinar táticas sem internet
+      fetch(new URL('puzzles.json', document.baseURI).href).catch(() => {})
+    }
+    const later = () => {
+      if (!cancelled) t = window.setTimeout(run, 2500)
+    }
+    // no site publicado, espera o service worker assumir a página para que tudo fique salvo offline
+    // (se ele não puder ser instalado, por exemplo em aba anônima, segue mesmo assim após alguns segundos)
+    if (import.meta.env.PROD && 'serviceWorker' in navigator)
+      Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(r, 6000))]).then(later, later)
+    else later()
+    return () => {
+      cancelled = true
+      window.clearTimeout(t)
+    }
+  }, [])
+}
 
 type NavEntry = { to: string; label: string; icon: IconName; end?: boolean }
 
@@ -58,6 +111,7 @@ function NavItem({ n, onClick }: { n: NavEntry; onClick?: () => void }) {
 
 function Shell({ goal }: { goal: number }) {
   const location = useLocation()
+  usePreloadPages()
   // o menu "Mais" fica aberto só na página em que foi aberto (trocar de página fecha)
   const [sheetAt, setSheetAt] = useState<string | null>(null)
   const sheet = sheetAt === location.pathname

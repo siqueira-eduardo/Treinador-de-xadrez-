@@ -8,6 +8,7 @@ import { engine, lineToCp } from '../lib/engine'
 import { update, useStore } from '../lib/store'
 import { FISCHER_GAMES, FISCHER_PRINCIPLES, type FischerGame } from '../data/fischer'
 import { OPENINGS } from '../data/openings'
+import { useTopOnMount } from '../lib/ui'
 
 const FISCHER_LINES = OPENINGS.filter((l) => l.group === 'fischer').length
 
@@ -92,6 +93,7 @@ type Result = { ply: number; grade: Grade; points: number; guess?: string; drop?
 const GRADE_POINTS: Record<Grade, number> = { exato: 3, otimo: 2, bom: 1, fraco: 0, revelado: 0 }
 
 function GuessGame({ game, fromStart, onBack }: { game: FischerGame; fromStart: boolean; onBack: () => void }) {
+  useTopOnMount()
   const data = useMemo(() => {
     const c = new Chess()
     const fens = [c.fen()]

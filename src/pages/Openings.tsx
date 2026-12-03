@@ -6,6 +6,7 @@ import { MoveList } from '../components/MoveList'
 import { Chess, todayKey } from '../lib/chess'
 import { bumpDaily, nextDue, update, useStore } from '../lib/store'
 import { OPENINGS, OPENING_GROUPS, type OpeningLine } from '../data/openings'
+import { useTopOnMount } from '../lib/ui'
 
 type Mode = 'estudar' | 'treinar'
 
@@ -154,6 +155,7 @@ function LineTrainer({
   onNext?: () => void
   nextLabel?: string
 }) {
+  useTopOnMount()
   const fens = useMemo(() => {
     const g = new Chess()
     const out = [g.fen()]

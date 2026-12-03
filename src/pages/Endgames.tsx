@@ -6,6 +6,7 @@ import { Chess, sideName, tryMove, type Color } from '../lib/chess'
 import { engine, lineToCp } from '../lib/engine'
 import { bumpDaily, update, useStore } from '../lib/store'
 import { ENDGAMES, GOAL_LABEL, type EndgameLesson } from '../data/endgames'
+import { useTopOnMount } from '../lib/ui'
 
 export default function Endgames() {
   const progress = useStore((s) => s.endgames)
@@ -50,6 +51,7 @@ export default function Endgames() {
 type Status = 'playing' | 'thinking' | 'success' | 'fail'
 
 function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () => void; onNext?: () => void }) {
+  useTopOnMount()
   const me: Color = lesson.fen.split(' ')[1] as Color
   const gameRef = useRef(new Chess(lesson.fen))
   const [fen, setFen] = useState(lesson.fen)

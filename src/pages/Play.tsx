@@ -8,6 +8,7 @@ import { Chess, sideName, todayKey, tryMove, winPercent, type Color } from '../l
 import { engine, lineToCp } from '../lib/engine'
 import { bumpDaily, update, useStore, type GameRecord } from '../lib/store'
 import { THINKING_CHECKLIST } from '../data/plan'
+import { useTopOnMount, useWakeLock } from '../lib/ui'
 
 type Phase = 'setup' | 'playing'
 type Result = { result: GameRecord['result']; reason: string }
@@ -137,6 +138,7 @@ function Game({
   onExit: () => void
   onRematch: () => void
 }) {
+  useTopOnMount()
   const navigate = useNavigate()
   const lvl = levelByNumber(level)
   const gameRef = useRef(new Chess())
@@ -152,6 +154,8 @@ function Game({
   const evalCache = useRef(new Map<string, number>())
   const savedRef = useRef(false)
   const alive = useRef(true)
+  // tela acesa enquanto a partida está em andamento (celular)
+  useWakeLock(!result)
 
   useEffect(() => {
     alive.current = true

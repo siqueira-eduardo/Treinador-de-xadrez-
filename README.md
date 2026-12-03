@@ -28,6 +28,14 @@ O roteiro tem 3 fases: *parar de entregar peças* (até 1000), *ver as táticas 
 Abra o site no navegador do celular e use **"Adicionar à tela inicial"** (Chrome: menu ⋮; Safari: botão Compartilhar).
 O treinador abre em tela cheia, com ícone próprio, como um app.
 
+- **Funciona sem internet** depois da primeira visita: telas, puzzles e fonte ficam salvos no aparelho
+  (`public/sw.js`). O motor (Jogar/Análise) fica salvo na primeira vez que você joga com internet.
+  Só o login e a sincronização com a nuvem precisam de conexão.
+- **A tela não apaga** durante uma partida contra o bot.
+- Nas telas de treino o tabuleiro aparece primeiro; na revisão da partida, o treinador fica acima do tabuleiro.
+- **Crie uma conta antes de instalar no iPhone**: o app da tela inicial guarda os dados separado do Safari,
+  e a conta é o que leva seu progresso de um para o outro.
+
 ## Rodando
 
 Requer Node.js 20+.

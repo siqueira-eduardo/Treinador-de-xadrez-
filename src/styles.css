@@ -349,6 +349,36 @@ input[type='radio'] {
   .page:has(.train-layout) {
     gap: 10px;
   }
+  /* revisão da partida no celular: o resumo e o treinador vêm antes do tabuleiro */
+  .train-layout.review {
+    display: flex;
+    flex-direction: column;
+  }
+  .train-layout.review .side-col {
+    display: contents;
+  }
+  .train-layout.review .review-progress,
+  .train-layout.review .review-summary,
+  .train-layout.review .coach {
+    order: -1;
+  }
+  .train-layout.review-overview .board-col {
+    display: none;
+  }
+  /* revisão lance a lance: título menor e menos espaço para o tabuleiro + botões caberem na tela */
+  .page:has(.train-layout.review) h1 {
+    font-size: 1.3rem;
+  }
+  .train-layout.review {
+    gap: 10px;
+  }
+  .train-layout.review .coach {
+    padding: 12px 14px;
+  }
+  .coach-nav > span {
+    white-space: nowrap;
+    font-size: 0.82rem;
+  }
   .rating-badge {
     padding: 4px 10px;
   }
@@ -371,6 +401,16 @@ input[type='radio'] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* toque rápido no celular: sem atraso de clique duplo nem zoom acidental em botões */
+button,
+a,
+.btn,
+.chip,
+.nav-item,
+.link-btn {
+  touch-action: manipulation;
 }
 
 /* ───── Cards & bits ───── */
@@ -680,9 +720,10 @@ input[type='radio'] {
 /* ───── Onboarding ───── */
 .onboarding {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 24px 12px;
+  padding: calc(24px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
 }
 .onb-card {
   width: 100%;

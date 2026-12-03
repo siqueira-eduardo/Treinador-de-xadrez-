@@ -10,6 +10,7 @@ import { CLASS_LABEL, CLASS_ORDER, CLASS_PHRASE, KEY_CLASSES, analyzeGame, expla
 import { Chess, formatEval, pgnHeader, splitPgns, todayKey, winPercent, type Color } from '../lib/chess'
 import { engine, lineToCp } from '../lib/engine'
 import { bumpDaily, update, useStore } from '../lib/store'
+import { showBoard, useTopOnMount } from '../lib/ui'
 
 type Source = 'colar' | 'online' | 'bot'
 
@@ -244,6 +245,7 @@ const LIST_ICONS = new Set<MoveClass>(['brilliant', 'great', 'best', 'book', 'in
 type Retry = { status: 'trying' | 'checking' | 'wrong' | 'right' | 'revealed'; msg: string; fen?: string }
 
 function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myColor: Color; setMyColor: (c: Color) => void; onBack: () => void }) {
+  useTopOnMount()
   const [depth, setDepth] = useState(12)
   const [progress, setProgress] = useState<[number, number] | null>(null)
   const [analysis, setAnalysis] = useState<GameAnalysis | null>(null)
@@ -451,7 +453,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
         </div>
       </header>
 
-      <div className="train-layout">
+      <div className={'train-layout review' + (analysis && cur < 0 ? ' review-overview' : '')}>
         <div className="board-col with-eval">
           <EvalBar cp={evalCp} orientation={myColor === 'w' ? 'white' : 'black'} />
           <Board
@@ -482,7 +484,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
 
         <div className="side-col">
           {progress && (
-            <div className="card">
+            <div className="card review-progress">
               <div className="label">Revisando a partida com o Stockfish (profundidade {depth})…</div>
               <div className="progress">
                 <div className="progress-fill" style={{ width: `${(progress[0] / progress[1]) * 100}%` }} />
@@ -517,6 +519,28 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
                 <div className="acc-box b">{analysis.accuracy.b.toFixed(1)}</div>
               </div>
               <EvalGraph plies={plies} current={cur} onSelect={go} flip={flip} />
+              <div className="actions">
+                <button
+                  className="btn primary big-wide"
+                  onClick={() => {
+                    go(0)
+                    showBoard()
+                  }}
+                >
+                  Começar revisão
+                </button>
+                {firstBig && (
+                  <button
+                    className="btn ghost"
+                    onClick={() => {
+                      go(firstBig.ply)
+                      showBoard()
+                    }}
+                  >
+                    Ir para meu 1º erro
+                  </button>
+                )}
+              </div>
               <table className="class-table">
                 <tbody>
                   {CLASS_ORDER.map((c) => (
@@ -530,16 +554,6 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
                   ))}
                 </tbody>
               </table>
-              <div className="actions">
-                <button className="btn primary big-wide" onClick={() => go(0)}>
-                  Começar revisão
-                </button>
-                {firstBig && (
-                  <button className="btn ghost" onClick={() => go(firstBig.ply)}>
-                    Ir para meu 1º erro
-                  </button>
-                )}
-              </div>
               <div className="depth-row small muted">
                 Profundidade:
                 {[10, 12, 15].map((d) => (
@@ -645,7 +659,14 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
                   )}
                   <div className="chips">
                     {myMistakes.map((p) => (
-                      <button key={p.ply} className={'chip c-' + p.cls} onClick={() => go(p.ply)}>
+                      <button
+                        key={p.ply}
+                        className={'chip c-' + p.cls}
+                        onClick={() => {
+                          go(p.ply)
+                          showBoard()
+                        }}
+                      >
                         <ClassIcon cls={p.cls} size="sm" />
                         {p.moveNumber}
                         {p.color === 'w' ? '.' : '...'}
