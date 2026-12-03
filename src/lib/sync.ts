@@ -1,7 +1,7 @@
 // Conta (login) e sincronização do progresso com a nuvem (Supabase).
 // Sem login o app funciona igual, salvando só neste aparelho.
 import { useSyncExternalStore } from 'react'
-import { appUrl, authRedirect, supabase, translateAuthError } from './supabase'
+import { SUPABASE_KEY, SUPABASE_URL, appUrl, authRedirect, supabase, translateAuthError } from './supabase'
 import { mergeStates } from './merge'
 import { getState, normalize, replaceState, resetAll, subscribe as subscribeStore, type State } from './store'
 
@@ -138,6 +138,22 @@ export async function signIn(email: string, password: string): Promise<string | 
 }
 
 export async function signUp(email: string, password: string): Promise<{ error?: string; needsConfirm?: boolean }> {
+  // 1º caminho: função do servidor que cria a conta já confirmada (sem esperar e-mail)
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/criar-conta`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+      body: JSON.stringify({ email: email.trim(), password }),
+    })
+    if (res.status !== 404) {
+      const body = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) return { error: body.error ?? 'Não foi possível criar a conta agora. Tente de novo.' }
+      const err = await signIn(email, password)
+      return err ? { error: err } : { needsConfirm: false }
+    }
+  } catch {
+    // sem a função: segue para o cadastro padrão (com e-mail de confirmação)
+  }
   const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: appUrl() } })
   if (error) return { error: translateAuthError(error.message) }
   // e-mail já cadastrado (o Supabase responde sem identidades para não revelar contas)

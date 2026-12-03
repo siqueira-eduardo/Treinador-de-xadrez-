@@ -4,7 +4,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 export const SUPABASE_URL = 'https://ejgrwkvqonbexoubuknv.supabase.co'
-const SUPABASE_KEY = 'sb_publishable_QkPub3OR2fv1PjmX8Rz5TA_1F9FmZDq'
+export const SUPABASE_KEY = 'sb_publishable_QkPub3OR2fv1PjmX8Rz5TA_1F9FmZDq'
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {

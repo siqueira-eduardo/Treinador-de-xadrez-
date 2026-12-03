@@ -41,8 +41,11 @@ O login e o banco de dados usam o [Supabase](https://supabase.com) (projeto `ejg
 A tabela `progress` guarda o progresso de cada usuário em JSON, com RLS: cada pessoa só lê e escreve a própria linha
 (veja `supabase/migrations/`). A chave usada no app (`src/lib/supabase.ts`) é a *publishable*, que é pública por natureza.
 
-No painel do Supabase, em **Authentication → URL Configuration**, o *Site URL* deve ser o endereço do site publicado
-(para os links de confirmação de e-mail e de nova senha voltarem para o app).
+O cadastro passa pela Edge Function `criar-conta` (`supabase/functions/`), que cria a conta já confirmada —
+assim não é preciso esperar e-mail de confirmação.
+
+Para o "Esqueci minha senha", o *Site URL* no painel do Supabase (**Authentication → URL Configuration**)
+deve ser o endereço do site publicado, para o link do e-mail voltar para o app.
 
 ### Publicação (GitHub Pages)
 
@@ -66,6 +69,7 @@ public/
   puzzles.json  amostra do banco de puzzles do Lichess
 supabase/
   migrations/   tabela do banco de dados (progresso na nuvem)
+  functions/    criar-conta (cadastro sem confirmação de e-mail)
 ```
 
 ## Créditos e licenças
