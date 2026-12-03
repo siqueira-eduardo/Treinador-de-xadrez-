@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { todayKey } from '../lib/chess'
 import { update, type Platform } from '../lib/store'
 import { initialPuzzleRating } from '../lib/puzzles'
+import { syncNow, useSync } from '../lib/sync'
+import { AuthForm } from '../components/Account'
 
 export default function Onboarding() {
   const [name, setName] = useState('')
@@ -9,6 +11,8 @@ export default function Onboarding() {
   const [platform, setPlatform] = useState<Platform>('chesscom')
   const [minutes, setMinutes] = useState(40)
   const [user, setUser] = useState('')
+  const [showLogin, setShowLogin] = useState(false)
+  const sync = useSync()
 
   const r = Number(rating)
   const valid = Number.isFinite(r) && r >= 100 && r <= 3000
@@ -42,6 +46,43 @@ export default function Onboarding() {
             erros, aberturas e finais.
           </p>
         </div>
+
+        {sync.userId ? (
+          sync.status === 'error' ? (
+            <div className="onb-login">
+              <p className="form-error">Não foi possível carregar seu progresso: {sync.error}</p>
+              <button className="btn ghost" onClick={() => void syncNow()}>
+                Tentar de novo
+              </button>
+            </div>
+          ) : sync.status === 'syncing' || !sync.lastSync ? (
+            <div className="onb-login">
+              <p>☁ Carregando seu progresso da nuvem…</p>
+            </div>
+          ) : (
+            <div className="onb-login">
+              <p>
+                Conectado como <strong>{sync.email}</strong>. Complete seu perfil para começar — ele será salvo na sua conta.
+              </p>
+            </div>
+          )
+        ) : showLogin ? (
+          <div className="onb-login">
+            <h2>Entrar na sua conta</h2>
+            <p className="muted small">Seu progresso salvo na nuvem aparece aqui.</p>
+            <AuthForm />
+            <button className="link-btn" onClick={() => setShowLogin(false)}>
+              ← Começar sem conta
+            </button>
+          </div>
+        ) : (
+          <div className="onb-login compact">
+            <span>Já treinou em outro aparelho?</span>
+            <button className="btn ghost" onClick={() => setShowLogin(true)}>
+              Entrar na minha conta
+            </button>
+          </div>
+        )}
 
         <label className="field">
           <span>Como posso te chamar? (opcional)</span>
@@ -91,7 +132,11 @@ export default function Onboarding() {
         <button className="btn primary big" disabled={!valid} onClick={start}>
           Começar o treino
         </button>
-        <p className="muted small">Seus dados ficam salvos só neste navegador. Você pode exportar um backup em Ajustes.</p>
+        <p className="muted small">
+          {sync.userId
+            ? 'Seu progresso será salvo neste navegador e na sua conta.'
+            : 'Sem conta, seus dados ficam salvos só neste navegador. Você pode criar uma conta grátis depois, em Ajustes, para salvar na nuvem.'}
+        </p>
       </div>
     </div>
   )

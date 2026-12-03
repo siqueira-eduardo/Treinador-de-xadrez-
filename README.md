@@ -2,6 +2,7 @@
 
 App web (em português) para treinar xadrez com um objetivo claro: **chegar a 1500 de rating**.
 Funciona inteiro no navegador — o motor Stockfish roda localmente e o progresso fica salvo no próprio aparelho.
+Com uma **conta (opcional)**, o progresso também é salvo na nuvem e sincroniza entre celular e computador.
 
 ## O que tem
 
@@ -12,6 +13,7 @@ Funciona inteiro no navegador — o motor Stockfish roda localmente e o progress
 | **Jogar** | 8 níveis de bot (≈500 a ≈2200). **Modo treinador**: avisa quando seu lance entrega material ou permite mate e deixa você pensar de novo. |
 | **Análise** | Analisa suas partidas com Stockfish: precisão, imprecisões (?!), erros (?) e capivaradas (??), melhor lance com setas. Importa partidas do **Chess.com** e do **Lichess** pelo usuário, ou PGN colado. Seus erros viram exercícios. |
 | **Aberturas** | Repertório pequeno e sólido (1.e4 com Italiana; 1...e5 e Gambito da Dama Recusado de pretas) + armadilhas clássicas. Modo estudar (com a ideia de cada lance) e modo treinar (repetição espaçada). |
+| **Conta (opcional)** | Cadastro e login com e-mail e senha, "esqueci minha senha". O progresso é salvo na nuvem (Supabase) e juntado automaticamente entre aparelhos. Sem conta, tudo continua funcionando só no navegador. |
 | **Finais** | Mates básicos, oposição, regra do quadrado, Lucena e Philidor — jogando contra o Stockfish em força máxima. |
 
 ### Por que esse plano
@@ -33,6 +35,15 @@ npm run build    # gera a pasta dist/ (site estático)
 O build em `dist/` é estático e pode ser publicado em qualquer hospedagem.
 O Stockfish é copiado de `node_modules/stockfish` para `public/engine/` automaticamente antes do `dev` e do `build`.
 
+### Conta e nuvem (Supabase)
+
+O login e o banco de dados usam o [Supabase](https://supabase.com) (projeto `ejgrwkvqonbexoubuknv`).
+A tabela `progress` guarda o progresso de cada usuário em JSON, com RLS: cada pessoa só lê e escreve a própria linha
+(veja `supabase/migrations/`). A chave usada no app (`src/lib/supabase.ts`) é a *publishable*, que é pública por natureza.
+
+No painel do Supabase, em **Authentication → URL Configuration**, o *Site URL* deve ser o endereço do site publicado
+(para os links de confirmação de e-mail e de nova senha voltarem para o app).
+
 ### Publicação (GitHub Pages)
 
 O site publicado fica na pasta `docs/` (GitHub Pages → *Implantar a partir de uma ramificação* → pasta `/docs`).
@@ -47,16 +58,19 @@ git add docs && git commit -m "Atualiza site"
 
 ```
 src/
-  lib/        motor (worker Stockfish), bot, análise, puzzles, armazenamento
+  lib/        motor (worker Stockfish), bot, análise, puzzles, armazenamento, conta e sincronização
   data/       temas táticos, aberturas, finais e plano de estudo
-  components/ tabuleiro, barra de avaliação, lista de lances
+  components/ tabuleiro, barra de avaliação, lista de lances, conta/login
   pages/      Painel, Táticas, Jogar, Análise, Aberturas, Finais, Ajustes
 public/
   puzzles.json  amostra do banco de puzzles do Lichess
+supabase/
+  migrations/   tabela do banco de dados (progresso na nuvem)
 ```
 
 ## Créditos e licenças
 
 - Puzzles: [banco aberto do Lichess](https://database.lichess.org/#puzzles) — CC0.
 - Motor: [Stockfish 19](https://stockfishchess.org/) via [stockfish.js](https://github.com/nmrugg/stockfish.js) — GPLv3.
+- Login e banco de dados: [Supabase](https://supabase.com).
 - Tabuleiro: [react-chessboard](https://github.com/Clariity/react-chessboard). Regras: [chess.js](https://github.com/jhlywa/chess.js).

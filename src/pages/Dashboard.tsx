@@ -5,6 +5,9 @@ import { emptyDaily, trainingStreak, update, useStore, type State } from '../lib
 import { PHASES, THINKING_CHECKLIST, dailyTasks, phaseFor } from '../data/plan'
 import { PATTERN_THEMES, themeName } from '../data/themes'
 import { levelByNumber } from '../lib/bot'
+import { useSync } from '../lib/sync'
+
+const CLOUD_HINT_KEY = 'treinador-xadrez-dica-nuvem'
 
 export default function Dashboard() {
   const s = useStore((st) => st)
@@ -16,6 +19,8 @@ export default function Dashboard() {
   const streak = trainingStreak(s)
   const [editing, setEditing] = useState(false)
   const [newRating, setNewRating] = useState(String(profile.rating))
+  const sync = useSync()
+  const [hideCloud, setHideCloud] = useState(() => localStorage.getItem(CLOUD_HINT_KEY) === '1')
 
   const start = s.ratingLog[0]?.rating ?? profile.rating
   const pct = Math.max(0, Math.min(100, ((profile.rating - start) / Math.max(1, profile.goal - start)) * 100))
@@ -57,6 +62,32 @@ export default function Dashboard() {
           🔥 <strong>{streak}</strong> {streak === 1 ? 'dia' : 'dias'}
         </div>
       </header>
+
+      {sync.ready && !sync.userId && !hideCloud && (
+        <section className="card cloud-hint">
+          <span className="cloud-icon" aria-hidden>
+            ☁
+          </span>
+          <div className="cloud-text">
+            <strong>Salve seu progresso na nuvem</strong>
+            <span className="muted small">Crie uma conta grátis para não perder nada e treinar no celular e no computador.</span>
+          </div>
+          <div className="actions">
+            <Link className="btn primary" to="/config">
+              Criar conta / entrar
+            </Link>
+            <button
+              className="link-btn"
+              onClick={() => {
+                localStorage.setItem(CLOUD_HINT_KEY, '1')
+                setHideCloud(true)
+              }}
+            >
+              Agora não
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="card goal-card">
         <div className="goal-top">

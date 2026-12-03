@@ -1,9 +1,12 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { exportData, importData, resetAll, update, useStore, type Platform } from '../lib/store'
+import { AccountCard } from '../components/Account'
+import { useSync } from '../lib/sync'
 
 export default function Settings() {
   const profile = useStore((s) => s.profile)!
   const [msg, setMsg] = useState('')
+  const sync = useSync()
   const fileRef = useRef<HTMLInputElement>(null)
 
   function set<K extends keyof typeof profile>(k: K, v: (typeof profile)[K]) {
@@ -39,6 +42,7 @@ export default function Settings() {
           <h1>Ajustes</h1>
         </div>
       </header>
+      <AccountCard />
       <section className="card">
         <h2>Perfil</h2>
         <label className="field">
@@ -87,7 +91,11 @@ export default function Settings() {
 
       <section className="card">
         <h2>Seus dados</h2>
-        <p className="muted">Tudo fica salvo neste navegador. Faça backup para não perder o progresso (ou para levar para outro aparelho).</p>
+        <p className="muted">
+          {sync.userId
+            ? 'Seu progresso fica salvo neste navegador e na sua conta. Se quiser, baixe também uma cópia em arquivo.'
+            : 'Tudo fica salvo neste navegador. Entre numa conta (acima) ou faça backup em arquivo para não perder o progresso.'}
+        </p>
         <div className="actions">
           <button className="btn primary" onClick={download}>
             ⬇ Exportar backup
@@ -99,7 +107,8 @@ export default function Settings() {
           <button
             className="btn danger"
             onClick={() => {
-              if (confirm('Apagar todo o progresso? Isso não pode ser desfeito.')) resetAll()
+              const where = sync.userId ? ' deste aparelho e da sua conta na nuvem' : ''
+              if (confirm(`Apagar todo o progresso${where}? Isso não pode ser desfeito.`)) resetAll()
             }}
           >
             Apagar tudo

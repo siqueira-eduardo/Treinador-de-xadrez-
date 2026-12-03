@@ -79,6 +79,12 @@ export type State = {
   openings: Record<string, LineProgress>
   endgames: Record<string, { done: boolean; attempts: number; bestMoves?: number }>
   daily: Record<string, DailyStats>
+  /** quando o estado mudou pela última vez (ms) — usado na sincronização */
+  updatedAt: number
+  /** quando o progresso foi apagado pela última vez (ms) */
+  resetAt: number
+  /** cartas de revisão já dominadas/removidas: id → quando (ISO) */
+  removed: Record<string, string>
 }
 
 const KEY = 'treinador-xadrez-v1'
@@ -94,6 +100,9 @@ function initial(): State {
     openings: {},
     endgames: {},
     daily: {},
+    updatedAt: 0,
+    resetAt: 0,
+    removed: {},
   }
 }
 
@@ -101,9 +110,7 @@ function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return initial()
-    const parsed = JSON.parse(raw) as Partial<State>
-    const base = initial()
-    return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) } } as State
+    return normalize(JSON.parse(raw) as Partial<State>)
   } catch {
     return initial()
   }
@@ -127,12 +134,25 @@ export function getState(): State {
 export function update(fn: (draft: State) => void) {
   const next = structuredClone(state)
   fn(next)
+  next.updatedAt = Math.max(Date.now(), state.updatedAt + 1)
   state = next
   save()
   listeners.forEach((l) => l())
 }
 
-function subscribe(l: () => void) {
+/** Troca o estado inteiro (usado pela sincronização com a nuvem). */
+export function replaceState(next: State) {
+  state = normalize(next)
+  save()
+  listeners.forEach((l) => l())
+}
+
+export function normalize(parsed: Partial<State>): State {
+  const base = initial()
+  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {} } as State
+}
+
+export function subscribe(l: () => void) {
   listeners.add(l)
   return () => listeners.delete(l)
 }
@@ -182,13 +202,21 @@ export function exportData(): string {
 export function importData(json: string) {
   const parsed = JSON.parse(json) as State
   if (!parsed || parsed.version !== 1) throw new Error('Arquivo inválido')
-  state = { ...initial(), ...parsed }
+  state = normalize({ ...parsed, updatedAt: Math.max(Date.now(), state.updatedAt + 1) })
   save()
   listeners.forEach((l) => l())
 }
 
-export function resetAll() {
-  state = initial()
+/** Apaga o progresso. `markReset` faz a nuvem também esquecer o que veio antes. */
+export function resetAll(markReset = true) {
+  // depois de tudo o que este aparelho já viu (mesmo se o relógio de outro aparelho estiver adiantado)
+  const now = Math.max(Date.now(), state.updatedAt + 1)
+  state = markReset ? { ...initial(), updatedAt: now, resetAt: now } : initial()
   save()
   listeners.forEach((l) => l())
+}
+
+/** Estado vazio (para comparar/sincronizar). */
+export function emptyState(): State {
+  return initial()
 }

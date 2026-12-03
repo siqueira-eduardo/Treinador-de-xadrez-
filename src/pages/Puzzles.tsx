@@ -192,8 +192,11 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
             c.box = 0
             c.due = addDays(todayKey(), 1)
           }
-          // cartas dominadas saem da fila
-          if (c.box >= 5) d.review = d.review.filter((x) => x.id !== c.id)
+          // cartas dominadas saem da fila (e a remoção vale também nos outros aparelhos)
+          if (c.box >= 5) {
+            d.review = d.review.filter((x) => x.id !== c.id)
+            d.removed[c.id] = new Date().toISOString()
+          }
         }
         bumpDaily(d, 'mistakes')
         return
@@ -230,7 +233,7 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
           themes: p.themes,
           box: 0,
           due: addDays(todayKey(), 1),
-          addedAt: todayKey(),
+          addedAt: new Date().toISOString(),
         })
       }
     })

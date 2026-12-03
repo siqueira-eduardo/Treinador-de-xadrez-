@@ -1236,3 +1236,138 @@ a.stat:hover {
   margin-top: 8px;
   pointer-events: none;
 }
+
+/* ───── Conta e nuvem ───── */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+.auth-form .actions {
+  align-items: center;
+}
+.pw-row {
+  display: flex;
+  gap: 8px;
+}
+.pw-row input {
+  flex: 1;
+  min-width: 0;
+}
+.pw-toggle {
+  flex-shrink: 0;
+  padding: 8px 12px;
+}
+.form-error {
+  color: var(--red);
+  font-weight: 600;
+  margin: 0;
+}
+.sync-line {
+  margin: 4px 0;
+  color: var(--green);
+}
+.sync-line.error {
+  color: var(--red);
+}
+.sync-line.syncing {
+  color: var(--muted);
+}
+.sync-link {
+  text-decoration: none;
+  display: block;
+  margin-top: 4px;
+}
+.sync-badge {
+  font-size: 0.72rem;
+  color: var(--green);
+}
+.sync-badge.off {
+  color: var(--gold);
+}
+.sync-badge.error {
+  color: var(--red);
+}
+.sync-badge.syncing {
+  color: var(--muted);
+}
+.sync-link:hover .sync-badge {
+  text-decoration: underline;
+}
+.cloud-hint {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-color: rgba(95, 168, 211, 0.45);
+  background: linear-gradient(90deg, rgba(95, 168, 211, 0.12), var(--card) 70%);
+}
+.cloud-icon {
+  font-size: 1.8rem;
+  color: var(--blue);
+}
+.cloud-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 200px;
+}
+.cloud-hint .actions {
+  margin: 0;
+  align-items: center;
+}
+.cloud-hint a.btn {
+  text-decoration: none;
+}
+.onb-login {
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.onb-login h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+.onb-login p {
+  margin: 0 0 6px;
+}
+.onb-login.compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--card-2);
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: calc(100vw - 24px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.6);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.modal {
+  width: 100%;
+  max-width: 420px;
+}

@@ -348,7 +348,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
           label: p.san,
           box: 0,
           due: todayKey(),
-          addedAt: todayKey(),
+          addedAt: new Date().toISOString(),
         })
         n++
       }

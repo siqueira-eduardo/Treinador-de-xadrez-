@@ -8,6 +8,7 @@ import Analysis from './pages/Analysis'
 import Openings from './pages/Openings'
 import Endgames from './pages/Endgames'
 import Settings from './pages/Settings'
+import { AccountOverlays, SyncBadge } from './components/Account'
 
 const NAV = [
   { to: '/', label: 'Painel', icon: '◎', end: true },
@@ -20,9 +21,16 @@ const NAV = [
 
 export default function App() {
   const profile = useStore((s) => s.profile)
-  if (!profile) return <Onboarding />
+  if (!profile)
+    return (
+      <>
+        <Onboarding />
+        <AccountOverlays />
+      </>
+    )
   return (
     <HashRouter>
+      <AccountOverlays />
       <div className="shell">
         <aside className="sidebar">
           <div className="brand">
@@ -30,6 +38,9 @@ export default function App() {
             <div>
               <div className="brand-name">Treinador</div>
               <div className="brand-sub">rumo aos {profile.goal}</div>
+              <NavLink to="/config" className="sync-link">
+                <SyncBadge />
+              </NavLink>
             </div>
           </div>
           <nav className="nav">
