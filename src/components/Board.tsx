@@ -1,0 +1,162 @@
+import { useMemo, useState, type CSSProperties } from 'react'
+import { Chessboard, type Arrow } from 'react-chessboard'
+import { Chess, type Square } from '../lib/chess'
+
+export type BoardMove = { from: Square; to: Square; promotion?: string }
+
+type Props = {
+  fen: string
+  orientation?: 'white' | 'black'
+  /** Quem pode mover: 'w', 'b', 'both' ou false (somente visualização) */
+  movable?: 'w' | 'b' | 'both' | false
+  /** Retorne true se o lance foi aceito. */
+  onMove?: (m: BoardMove) => boolean
+  lastMove?: [string, string] | null
+  arrows?: Arrow[]
+  highlights?: Record<string, CSSProperties>
+  id?: string
+}
+
+const LAST_MOVE: CSSProperties = { background: 'rgba(155, 199, 0, 0.41)' }
+const SELECTED: CSSProperties = { background: 'rgba(20, 85, 30, 0.5)' }
+const CHECK: CSSProperties = {
+  background: 'radial-gradient(ellipse at center, rgba(255,0,0,0.85) 0%, rgba(231,0,0,0.5) 30%, rgba(169,0,0,0) 75%)',
+}
+
+export function Board({ fen, orientation = 'white', movable = false, onMove, lastMove, arrows, highlights, id }: Props) {
+  const [selected, setSelected] = useState<Square | null>(null)
+  const [promo, setPromo] = useState<{ from: Square; to: Square; color: 'w' | 'b' } | null>(null)
+  const [prevFen, setPrevFen] = useState(fen)
+
+  // Ao mudar a posição, limpa a seleção (padrão recomendado pelo React para derivar estado)
+  if (prevFen !== fen) {
+    setPrevFen(fen)
+    setSelected(null)
+    setPromo(null)
+  }
+
+  const game = useMemo(() => {
+    try {
+      return new Chess(fen)
+    } catch {
+      return new Chess()
+    }
+  }, [fen])
+
+  const turn = game.turn()
+  const canMoveSide = (c: 'w' | 'b') => movable === 'both' || movable === c
+
+  const targets = useMemo(() => {
+    if (!selected) return [] as { to: Square; capture: boolean }[]
+    return game.moves({ square: selected, verbose: true }).map((m) => ({ to: m.to as Square, capture: !!m.captured }))
+  }, [game, selected])
+
+  const styles: Record<string, CSSProperties> = {}
+  if (lastMove) {
+    styles[lastMove[0]] = LAST_MOVE
+    styles[lastMove[1]] = LAST_MOVE
+  }
+  if (game.inCheck()) {
+    const board = game.board()
+    for (const row of board)
+      for (const p of row) if (p && p.type === 'k' && p.color === turn) styles[p.square] = { ...styles[p.square], ...CHECK }
+  }
+  if (selected) styles[selected] = SELECTED
+  for (const t of targets) {
+    styles[t.to] = {
+      ...styles[t.to],
+      background: t.capture
+        ? 'radial-gradient(transparent 0%, transparent 79%, rgba(20,85,0,0.35) 80%)'
+        : 'radial-gradient(rgba(20,85,30,0.45) 22%, transparent 23%)',
+      cursor: 'pointer',
+    }
+  }
+  if (highlights) for (const [sq, st] of Object.entries(highlights)) styles[sq] = { ...styles[sq], ...st }
+
+  function attempt(from: Square, to: Square): boolean {
+    if (!onMove) return false
+    const piece = game.get(from)
+    if (!piece || !canMoveSide(piece.color) || piece.color !== turn) return false
+    const legal = game.moves({ square: from, verbose: true }).filter((m) => m.to === to)
+    if (!legal.length) return false
+    if (legal.some((m) => m.promotion)) {
+      setPromo({ from, to, color: piece.color })
+      return false
+    }
+    setSelected(null)
+    return onMove({ from, to })
+  }
+
+  function onSquareClick(square: Square) {
+    if (!movable || promo) return
+    if (selected && selected !== square) {
+      if (targets.some((t) => t.to === square)) {
+        attempt(selected, square)
+        return
+      }
+    }
+    const p = game.get(square)
+    if (p && p.color === turn && canMoveSide(p.color)) setSelected(square === selected ? null : square)
+    else setSelected(null)
+  }
+
+  return (
+    <div className="board-wrap">
+      <Chessboard
+        options={{
+          id: id ?? 'board',
+          position: fen,
+          boardOrientation: orientation,
+          squareStyles: styles,
+          arrows: arrows ?? [],
+          allowDragging: !!movable,
+          animationDurationInMs: 180,
+          darkSquareStyle: { backgroundColor: '#769656' },
+          lightSquareStyle: { backgroundColor: '#eeeed2' },
+          boardStyle: { borderRadius: 6, boxShadow: '0 6px 24px rgba(0,0,0,.35)' },
+          canDragPiece: ({ piece }) => {
+            const c = piece.pieceType[0] as 'w' | 'b'
+            return !!movable && c === turn && canMoveSide(c)
+          },
+          onPieceDrop: ({ sourceSquare, targetSquare }) => {
+            if (!targetSquare || sourceSquare === targetSquare) return false
+            return attempt(sourceSquare as Square, targetSquare as Square)
+          },
+          onPieceDrag: ({ square }) => {
+            if (square) setSelected(square as Square)
+          },
+          onSquareClick: ({ square }) => onSquareClick(square as Square),
+        }}
+      />
+      {promo && (
+        <div className="promo-overlay" onClick={() => setPromo(null)}>
+          <div className="promo-box" onClick={(e) => e.stopPropagation()}>
+            <span>Promover para:</span>
+            <div className="promo-choices">
+              {(['q', 'r', 'b', 'n'] as const).map((p) => (
+                <button
+                  key={p}
+                  className="promo-btn"
+                  onClick={() => {
+                    const m = { from: promo.from, to: promo.to, promotion: p }
+                    setPromo(null)
+                    setSelected(null)
+                    onMove?.(m)
+                  }}
+                >
+                  {pieceGlyph(promo.color, p)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function pieceGlyph(color: 'w' | 'b', p: string) {
+  const w: Record<string, string> = { q: '♕', r: '♖', b: '♗', n: '♘' }
+  const b: Record<string, string> = { q: '♛', r: '♜', b: '♝', n: '♞' }
+  return color === 'w' ? w[p] : b[p]
+}

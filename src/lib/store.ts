@@ -1,0 +1,194 @@
+// Estado persistente do treinador (salvo no localStorage do navegador).
+import { useSyncExternalStore } from 'react'
+import { addDays, todayKey } from './chess'
+
+export type Platform = 'chesscom' | 'lichess' | 'outro'
+
+export type Profile = {
+  name: string
+  rating: number
+  platform: Platform
+  dailyMinutes: number
+  goal: number
+  createdAt: string
+  lichessUser?: string
+  chesscomUser?: string
+}
+
+export type DailyStats = {
+  puzzles: number
+  puzzlesOk: number
+  games: number
+  analyses: number
+  endgames: number
+  openings: number
+  mistakes: number
+}
+
+export type ThemeStat = { a: number; s: number }
+
+export type PuzzleHistoryItem = { id: string; ok: boolean; date: string; pr: number; r: number }
+
+export type ReviewCard = {
+  id: string
+  /** 'puzzle' = puzzle errado; 'game' = erro de partida sua */
+  kind: 'puzzle' | 'game'
+  fen: string
+  /** lances do puzzle (UCI), para cartas de puzzle */
+  moves?: string[]
+  rating?: number
+  themes?: string[]
+  /** lance correto (UCI) para cartas de partida */
+  best?: string
+  bestCp?: number
+  played?: string
+  label?: string
+  box: number
+  due: string
+  addedAt: string
+}
+
+export type GameRecord = {
+  id: string
+  date: string
+  level: number
+  color: 'w' | 'b'
+  result: 'win' | 'loss' | 'draw'
+  pgn: string
+  moves: number
+}
+
+export type LineProgress = { box: number; due: string; reps: number; fails: number; lastOk?: boolean }
+
+export type State = {
+  version: 1
+  profile: Profile | null
+  ratingLog: { date: string; rating: number }[]
+  puzzle: {
+    rating: number
+    attempts: number
+    solved: number
+    streak: number
+    bestStreak: number
+    themes: Record<string, ThemeStat>
+    history: PuzzleHistoryItem[]
+    seen: string[]
+  }
+  review: ReviewCard[]
+  games: GameRecord[]
+  openings: Record<string, LineProgress>
+  endgames: Record<string, { done: boolean; attempts: number; bestMoves?: number }>
+  daily: Record<string, DailyStats>
+}
+
+const KEY = 'treinador-xadrez-v1'
+
+function initial(): State {
+  return {
+    version: 1,
+    profile: null,
+    ratingLog: [],
+    puzzle: { rating: 1000, attempts: 0, solved: 0, streak: 0, bestStreak: 0, themes: {}, history: [], seen: [] },
+    review: [],
+    games: [],
+    openings: {},
+    endgames: {},
+    daily: {},
+  }
+}
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return initial()
+    const parsed = JSON.parse(raw) as Partial<State>
+    const base = initial()
+    return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) } } as State
+  } catch {
+    return initial()
+  }
+}
+
+let state: State = load()
+const listeners = new Set<() => void>()
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    // armazenamento cheio ou indisponível — segue em memória
+  }
+}
+
+export function getState(): State {
+  return state
+}
+
+export function update(fn: (draft: State) => void) {
+  const next = structuredClone(state)
+  fn(next)
+  state = next
+  save()
+  listeners.forEach((l) => l())
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+
+export function useStore<T>(selector: (s: State) => T): T {
+  return useSyncExternalStore(subscribe, () => selector(state))
+}
+
+export function emptyDaily(): DailyStats {
+  return { puzzles: 0, puzzlesOk: 0, games: 0, analyses: 0, endgames: 0, openings: 0, mistakes: 0 }
+}
+
+export function bumpDaily(draft: State, key: keyof DailyStats, n = 1) {
+  const k = todayKey()
+  const d = draft.daily[k] ?? emptyDaily()
+  d[key] += n
+  draft.daily[k] = d
+}
+
+/** Dias seguidos com algum treino (contando hoje ou ontem como ponto de partida). */
+export function trainingStreak(s: State): number {
+  const active = (k: string) => {
+    const d = s.daily[k]
+    return !!d && d.puzzles + d.games + d.analyses + d.endgames + d.openings + d.mistakes > 0
+  }
+  let k = todayKey()
+  if (!active(k)) k = addDays(k, -1)
+  let n = 0
+  while (active(k)) {
+    n++
+    k = addDays(k, -1)
+  }
+  return n
+}
+
+// Intervalos (em dias) do sistema de repetição espaçada (caixas de Leitner)
+export const BOX_DAYS = [0, 1, 3, 7, 14, 30, 60]
+
+export function nextDue(box: number): string {
+  return addDays(todayKey(), BOX_DAYS[Math.min(box, BOX_DAYS.length - 1)])
+}
+
+export function exportData(): string {
+  return JSON.stringify(state, null, 2)
+}
+
+export function importData(json: string) {
+  const parsed = JSON.parse(json) as State
+  if (!parsed || parsed.version !== 1) throw new Error('Arquivo inválido')
+  state = { ...initial(), ...parsed }
+  save()
+  listeners.forEach((l) => l())
+}
+
+export function resetAll() {
+  state = initial()
+  save()
+  listeners.forEach((l) => l())
+}

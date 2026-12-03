@@ -1,0 +1,52 @@
+# ♞ Treinador de Xadrez — rumo aos 1500
+
+App web (em português) para treinar xadrez com um objetivo claro: **chegar a 1500 de rating**.
+Funciona inteiro no navegador — o motor Stockfish roda localmente e o progresso fica salvo no próprio aparelho.
+
+## O que tem
+
+| Área | O que faz |
+| --- | --- |
+| **Painel** | Meta 1500 com barra de progresso e gráfico, treino do dia (ajustado ao seu tempo), fase atual do roteiro, temas táticos mais fracos e sequência de dias. |
+| **Táticas** | ~6.500 puzzles reais do Lichess (400–2100). Modo adaptativo (seu rating de puzzles sobe/desce), modo **por tema** (garfo, cravada, mate no corredor…) e **Meus erros** com repetição espaçada (1, 3, 7, 14, 30 dias). |
+| **Jogar** | 8 níveis de bot (≈500 a ≈2200). **Modo treinador**: avisa quando seu lance entrega material ou permite mate e deixa você pensar de novo. |
+| **Análise** | Analisa suas partidas com Stockfish: precisão, imprecisões (?!), erros (?) e capivaradas (??), melhor lance com setas. Importa partidas do **Chess.com** e do **Lichess** pelo usuário, ou PGN colado. Seus erros viram exercícios. |
+| **Aberturas** | Repertório pequeno e sólido (1.e4 com Italiana; 1...e5 e Gambito da Dama Recusado de pretas) + armadilhas clássicas. Modo estudar (com a ideia de cada lance) e modo treinar (repetição espaçada). |
+| **Finais** | Mates básicos, oposição, regra do quadrado, Lucena e Philidor — jogando contra o Stockfish em força máxima. |
+
+### Por que esse plano
+
+Abaixo de 1500, a maioria das partidas é decidida por **peças deixadas de graça e táticas simples**.
+Por isso o treino diário prioriza puzzles e a revisão dos seus próprios erros; aberturas e finais entram em doses pequenas.
+O roteiro tem 3 fases: *parar de entregar peças* (até 1000), *ver as táticas do adversário* (1000–1250) e *calcular e converter* (1250–1500).
+
+## Rodando
+
+Requer Node.js 20+.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # gera a pasta dist/ (site estático)
+```
+
+O build em `dist/` é estático e pode ser publicado em qualquer hospedagem (GitHub Pages, Vercel, Netlify…).
+O Stockfish é copiado de `node_modules/stockfish` para `public/engine/` automaticamente antes do `dev` e do `build`.
+
+## Estrutura
+
+```
+src/
+  lib/        motor (worker Stockfish), bot, análise, puzzles, armazenamento
+  data/       temas táticos, aberturas, finais e plano de estudo
+  components/ tabuleiro, barra de avaliação, lista de lances
+  pages/      Painel, Táticas, Jogar, Análise, Aberturas, Finais, Ajustes
+public/
+  puzzles.json  amostra do banco de puzzles do Lichess
+```
+
+## Créditos e licenças
+
+- Puzzles: [banco aberto do Lichess](https://database.lichess.org/#puzzles) — CC0.
+- Motor: [Stockfish 19](https://stockfishchess.org/) via [stockfish.js](https://github.com/nmrugg/stockfish.js) — GPLv3.
+- Tabuleiro: [react-chessboard](https://github.com/Clariity/react-chessboard). Regras: [chess.js](https://github.com/jhlywa/chess.js).
