@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { Icon } from '../components/Icon'
 import { Board, type BoardMove } from '../components/Board'
 import { MoveList } from '../components/MoveList'
 import { Chess, todayKey } from '../lib/chess'
@@ -129,7 +130,7 @@ const GROUP_SHORT: Record<OpeningLine['group'], string> = {
   'pretas-e4': 'Pretas contra 1.e4',
   'pretas-d4': 'Pretas contra 1.d4',
   armadilhas: 'Armadilhas',
-  fischer: '♔ Repertório do Fischer',
+  fischer: 'Repertório do Fischer',
 }
 
 function previewMoves(moves: string[], n: number) {
@@ -274,17 +275,17 @@ function LineTrainer({
           <Board fen={fen} orientation={orientation} movable={myTurn ? line.side : false} onMove={onMove} lastMove={lastMove} arrows={arrows} highlights={highlights} id="opening" />
           {mode === 'estudar' && (
             <div className="nav-btns">
-              <button className="btn ghost" onClick={() => setPly(0)}>
-                ⏮
+              <button className="btn ghost" onClick={() => setPly(0)} aria-label="Início">
+                <Icon name="inicio" />
               </button>
-              <button className="btn ghost" onClick={() => setPly((p) => Math.max(0, p - 1))}>
-                ◀
+              <button className="btn ghost" onClick={() => setPly((p) => Math.max(0, p - 1))} aria-label="Anterior">
+                <Icon name="anterior" />
               </button>
-              <button className="btn primary" onClick={() => setPly((p) => Math.min(line.moves.length, p + 1))}>
-                ▶
+              <button className="btn primary" onClick={() => setPly((p) => Math.min(line.moves.length, p + 1))} aria-label="Próximo lance">
+                <Icon name="proximo" />
               </button>
-              <button className="btn ghost" onClick={() => setPly(line.moves.length)}>
-                ⏭
+              <button className="btn ghost" onClick={() => setPly(line.moves.length)} aria-label="Fim">
+                <Icon name="fim" />
               </button>
             </div>
           )}
@@ -294,10 +295,10 @@ function LineTrainer({
             {mode === 'estudar' ? (
               <>
                 <div className="label">Ideia do lance</div>
-                <p className="status-msg">{ply === 0 ? 'Avance com ▶ para ver os lances e as ideias.' : studyNote || '—'}</p>
+                <p className="status-msg">{ply === 0 ? 'Avance lance a lance com o botão verde para ver as ideias.' : studyNote || '—'}</p>
                 {ply >= line.moves.length && (
                   <button className="btn primary" onClick={() => onMode('treinar')}>
-                    Agora treine esta linha →
+                    Treinar esta linha
                   </button>
                 )}
               </>

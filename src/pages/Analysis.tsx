@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Icon } from '../components/Icon'
 import { Board, type BoardMove } from '../components/Board'
 import { ClassIcon } from '../components/ClassIcon'
 import { EvalGraph } from '../components/EvalGraph'
@@ -465,16 +466,16 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
           />
           <div className="nav-btns">
             <button className="btn ghost" onClick={() => go(-1)} aria-label="Início">
-              ⏮
+              <Icon name="inicio" />
             </button>
             <button className="btn ghost" onClick={() => go(cur - 1)} aria-label="Anterior">
-              ◀
+              <Icon name="anterior" />
             </button>
             <button className="btn ghost" onClick={() => go(cur + 1)} aria-label="Próximo">
-              ▶
+              <Icon name="proximo" />
             </button>
             <button className="btn ghost" onClick={() => go(total - 1)} aria-label="Fim">
-              ⏭
+              <Icon name="fim" />
             </button>
           </div>
         </div>
@@ -531,7 +532,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
               </table>
               <div className="actions">
                 <button className="btn primary big-wide" onClick={() => go(0)}>
-                  Começar revisão ▶
+                  Começar revisão
                 </button>
                 {firstBig && (
                   <button className="btn ghost" onClick={() => go(firstBig.ply)}>
@@ -608,10 +609,10 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
               <div className="coach-nav">
                 <span className="small muted">Momentos-chave</span>
                 <button className="btn ghost" disabled={!prevKey} onClick={() => prevKey && go(prevKey.ply)} aria-label="Momento-chave anterior">
-                  ◀
+                  <Icon name="anterior" />
                 </button>
                 <button className="btn ghost" disabled={!nextKey} onClick={() => nextKey && go(nextKey.ply)} aria-label="Próximo momento-chave">
-                  ▶
+                  <Icon name="proximo" />
                 </button>
                 <button className="btn ghost" onClick={() => go(-1)}>
                   Resumo
@@ -634,7 +635,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
             <div className="card">
               <h3>Seus erros para treinar</h3>
               {myMistakes.length === 0 ? (
-                <p className="muted">Nenhum erro grave seu nesta partida. 👏</p>
+                <p className="muted">Nenhum erro grave seu nesta partida. Bom trabalho!</p>
               ) : (
                 <>
                   {firstBig && (
@@ -662,7 +663,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
               {added !== null && (
                 <p className="success-msg">
                   {added > 0 ? `${added} posição(ões) adicionada(s). ` : 'Essas posições já estavam no treino. '}
-                  <Link to="/taticas?modo=erros">Treinar agora →</Link>
+                  <Link to="/taticas?modo=erros">Treinar agora</Link>
                 </p>
               )}
             </div>

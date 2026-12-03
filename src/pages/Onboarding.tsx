@@ -1,3 +1,4 @@
+import { PawnFile } from '../components/PawnFile'
 import { useState } from 'react'
 import { todayKey } from '../lib/chess'
 import { update, type Platform } from '../lib/store'
@@ -36,14 +37,14 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="onboarding">
+    <main className="onboarding">
       <div className="onb-card">
         <div className="onb-hero">
-          <span className="onb-icon">♞</span>
           <h1>Seu treinador de xadrez</h1>
+          <PawnFile start={800} rating={800} goal={1500} compact />
           <p>
-            Meta: <strong>1500 de rating</strong>. Vamos montar um plano diário com táticas, partidas contra o computador, análise dos seus
-            erros, aberturas e finais.
+            Seu peão sai da 2ª casa e promove em <strong>1500 de rating</strong>. Todo dia um plano curto: táticas, partidas contra o
+            computador, revisão dos seus erros, aberturas e finais.
           </p>
         </div>
 
@@ -57,7 +58,7 @@ export default function Onboarding() {
             </div>
           ) : sync.status === 'syncing' || !sync.lastSync ? (
             <div className="onb-login">
-              <p>☁ Carregando seu progresso da nuvem…</p>
+              <p>Carregando seu progresso da nuvem…</p>
             </div>
           ) : (
             <div className="onb-login">
@@ -138,6 +139,6 @@ export default function Onboarding() {
             : 'Sem conta, seus dados ficam salvos só neste navegador. Você pode criar uma conta grátis depois, em Ajustes, para salvar na nuvem.'}
         </p>
       </div>
-    </div>
+    </main>
   )
 }

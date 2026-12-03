@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Board, type BoardMove } from '../components/Board'
@@ -411,7 +412,7 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
       <div className="card empty">
         {mode === 'erros' ? (
           <>
-            <h2>Nenhum erro para revisar hoje 🎉</h2>
+            <h2>Nenhum erro para revisar hoje</h2>
             <p className="muted">
               Puzzles que você errar e erros das suas partidas analisadas entram aqui, em repetição espaçada (1, 3, 7, 14, 30 dias).
             </p>
@@ -460,7 +461,7 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
             {!done && (
               <>
                 <button className="btn ghost" onClick={showHint} disabled={status !== 'playing'}>
-                  💡 Dica
+                  <Icon name="dica" size={18} /> Dica
                 </button>
                 <button className="btn ghost" onClick={showSolution}>
                   Ver solução
@@ -469,7 +470,7 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
             )}
             {(done || failedShown) && (
               <button className="btn primary" onClick={next}>
-                Próximo →
+                Próximo puzzle
               </button>
             )}
           </div>

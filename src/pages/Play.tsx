@@ -273,8 +273,8 @@ function Game({
         const mineAfter = sign * a
         if (drop >= 22 && mineAfter < 300) {
           let text = 'Cuidado! Esse lance parece ruim.'
-          if (mineAfter <= -9000) text = '⚠️ Esse lance permite xeque-mate!'
-          else if (sign * b - mineAfter >= 250) text = '⚠️ Esse lance parece entregar material. O que o adversário pode capturar ou atacar agora?'
+          if (mineAfter <= -9000) text = 'Cuidado: esse lance permite xeque-mate!'
+          else if (sign * b - mineAfter >= 250) text = 'Cuidado: esse lance parece entregar material. O que o adversário pode capturar ou atacar agora?'
           setWarning(text)
         } else botTurn()
       })
@@ -311,7 +311,7 @@ function Game({
 
   const view = new Chess(fen)
   const myTurn = view.turn() === color && !result
-  const resultText = result ? (result.result === 'win' ? 'Vitória! 🎉' : result.result === 'loss' ? 'Derrota' : 'Empate') : ''
+  const resultText = result ? (result.result === 'win' ? 'Vitória!' : result.result === 'loss' ? 'Derrota' : 'Empate') : ''
 
   return (
     <div className="page">
@@ -336,7 +336,7 @@ function Game({
                 <p className="muted">{result.reason}</p>
                 <div className="actions">
                   <button className="btn primary" onClick={analyze}>
-                    🔍 Analisar esta partida
+                    Analisar esta partida
                   </button>
                   <button className="btn ghost" onClick={onRematch}>
                     Revanche (trocar cores)

@@ -23,6 +23,11 @@ Abaixo de 1500, a maioria das partidas é decidida por **peças deixadas de gra�
 Por isso o treino diário prioriza puzzles e a revisão dos seus próprios erros; aberturas e finais entram em doses pequenas.
 O roteiro tem 3 fases: *parar de entregar peças* (até 1000), *ver as táticas do adversário* (1000–1250) e *calcular e converter* (1250–1500).
 
+### No celular
+
+Abra o site no navegador do celular e use **"Adicionar à tela inicial"** (Chrome: menu ⋮; Safari: botão Compartilhar).
+O treinador abre em tela cheia, com ícone próprio, como um app.
+
 ## Rodando
 
 Requer Node.js 20+.
@@ -79,3 +84,4 @@ supabase/
 - Motor: [Stockfish 19](https://stockfishchess.org/) via [stockfish.js](https://github.com/nmrugg/stockfish.js) — GPLv3.
 - Login e banco de dados: [Supabase](https://supabase.com).
 - Tabuleiro: [react-chessboard](https://github.com/Clariity/react-chessboard). Regras: [chess.js](https://github.com/jhlywa/chess.js).
+- Fonte: [Archivo](https://fonts.google.com/specimen/Archivo) (Omnibus-Type) — SIL Open Font License.

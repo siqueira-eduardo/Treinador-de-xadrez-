@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Icon } from '../components/Icon'
 import { Board, type BoardMove } from '../components/Board'
 import { MoveList } from '../components/MoveList'
 import { Chess, winPercent } from '../lib/chess'
@@ -44,7 +45,7 @@ export default function Fischer() {
         </div>
         <div className="actions">
           <Link className="btn primary" to="/aberturas?grupo=fischer">
-            ♔ Aberturas do Fischer ({FISCHER_LINES} linhas) →
+            <Icon name="aberturas" size={18} /> Aberturas do Fischer ({FISCHER_LINES} linhas)
           </Link>
         </div>
         <p className="muted small">Ruy Lopez, Ataque Sozin, Winawer e Caro-Kann de brancas; Najdorf (com o Peão Envenenado), Índia do Rei e Grünfeld de pretas.</p>
@@ -300,7 +301,7 @@ function GuessGame({ game, fromStart, onBack }: { game: FischerGame; fromStart: 
                 <p className="status-msg">{message}</p>
                 {note && <p className="note">{note}</p>}
                 <button className="btn primary" onClick={next}>
-                  {ply >= total ? 'Ver resultado' : 'Continuar →'}
+                  {ply >= total ? 'Ver resultado' : 'Continuar'}
                 </button>
               </>
             ) : guessing ? (

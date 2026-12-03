@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { Chessboard, type Arrow } from 'react-chessboard'
+import { Chessboard, defaultPieces, type Arrow } from 'react-chessboard'
 import { Chess, type Square } from '../lib/chess'
 
 export type BoardMove = { from: Square; to: Square; promotion?: string }
@@ -18,6 +18,21 @@ type Props = {
   /** selo (ex.: ícone de classificação) no canto de uma casa */
   badge?: { square: string; node: ReactNode } | null
 }
+
+const PIECE_NAME: Record<string, string> = { K: 'Rei', Q: 'Dama', R: 'Torre', B: 'Bispo', N: 'Cavalo', P: 'Peão' }
+
+/** Peças com nome para leitores de tela ("Cavalo branco em f3"). */
+export const LABELED_PIECES = Object.fromEntries(
+  Object.entries(defaultPieces).map(([key, Svg]) => {
+    const name = `${PIECE_NAME[key[1]]} ${key[0] === 'w' ? 'branco' : 'preto'}`.replace(/^(Dama|Torre) branco/, '$1 branca').replace(/^(Dama|Torre) preto/, '$1 preta')
+    const Labeled = (props?: { fill?: string; square?: string; svgStyle?: CSSProperties }) => (
+      <span role="img" aria-label={props?.square ? `${name} em ${props.square}` : name} style={{ display: 'block', width: '100%', height: '100%' }}>
+        <Svg {...props} />
+      </span>
+    )
+    return [key, Labeled]
+  }),
+)
 
 const LAST_MOVE: CSSProperties = { background: 'rgba(155, 199, 0, 0.41)' }
 const SELECTED: CSSProperties = { background: 'rgba(20, 85, 30, 0.5)' }
@@ -113,6 +128,7 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
           arrows: arrows ?? [],
           allowDragging: !!movable,
           animationDurationInMs: 180,
+          pieces: LABELED_PIECES,
           darkSquareStyle: { backgroundColor: '#769656' },
           lightSquareStyle: { backgroundColor: '#eeeed2' },
           boardStyle: { borderRadius: 6, boxShadow: '0 6px 24px rgba(0,0,0,.35)' },

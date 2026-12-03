@@ -1,5 +1,7 @@
+import { Icon } from '../components/Icon'
 import { useEffect, useRef, useState } from 'react'
 import { Board, type BoardMove } from '../components/Board'
+import { MiniBoard } from '../components/MiniBoard'
 import { Chess, sideName, tryMove, type Color } from '../lib/chess'
 import { engine, lineToCp } from '../lib/engine'
 import { bumpDaily, update, useStore } from '../lib/store'
@@ -30,15 +32,13 @@ export default function Endgames() {
           const p = progress[l.id]
           return (
             <button key={l.id} className={'lesson-card' + (p?.done ? ' done' : '')} onClick={() => setSel(l)}>
+              <MiniBoard fen={l.fen} orientation={l.fen.split(' ')[1] === 'w' ? 'white' : 'black'} />
               <div className="lesson-top">
                 <span className={'tag lvl-' + l.level.replace('á', 'a').replace('í', 'i')}>{l.level}</span>
                 {p?.done && <span className="tag ok">✓ dominado</span>}
               </div>
               <strong>{l.title}</strong>
               <span className="muted small">{GOAL_LABEL[l.goal]}</span>
-              <div className="mini-board">
-                <Board fen={l.fen} orientation={l.fen.split(' ')[1] === 'w' ? 'white' : 'black'} id={'mini-' + l.id} />
-              </div>
             </button>
           )
         })}
@@ -111,7 +111,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
 
     // 1) Resultado imediato depois do seu lance
     if (g.isCheckmate()) {
-      if (lesson.goal === 'mate' || lesson.goal === 'promote') return finish(true, `Xeque-mate em ${used} lances! 🎉`)
+      if (lesson.goal === 'mate' || lesson.goal === 'promote') return finish(true, `Xeque-mate em ${used} lances!`)
     }
     const draw = evaluateDraw(g)
     if (draw) {
@@ -127,7 +127,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
     const oppCp = line ? lineToCp(line) : 0
 
     if (promoted && lesson.goal === 'promote') {
-      if (-oppCp >= 500) return finish(true, `Peão promovido com a posição ganha em ${used} lances! 🎉`)
+      if (-oppCp >= 500) return finish(true, `Peão promovido com a posição ganha em ${used} lances!`)
       return finish(false, 'Você promoveu, mas a nova peça se perde ou a posição não ganha mais. Tente de novo.')
     }
     if (lesson.goal === 'draw' && oppCp >= 600) {
@@ -238,7 +238,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
             <div className="actions">
               {status === 'playing' && (
                 <button className="btn ghost" onClick={hint}>
-                  💡 Dica do motor
+                  <Icon name="dica" size={18} /> Dica do motor
                 </button>
               )}
               <button className="btn ghost" onClick={restart}>
@@ -246,7 +246,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
               </button>
               {status === 'success' && onNext && (
                 <button className="btn primary" onClick={onNext}>
-                  Próximo final →
+                  Próximo final
                 </button>
               )}
             </div>

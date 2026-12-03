@@ -6,6 +6,8 @@ import { PHASES, THINKING_CHECKLIST, dailyTasks, phaseFor } from '../data/plan'
 import { PATTERN_THEMES, themeName } from '../data/themes'
 import { levelByNumber } from '../lib/bot'
 import { useSync } from '../lib/sync'
+import { Icon } from '../components/Icon'
+import { PawnFile } from '../components/PawnFile'
 
 const CLOUD_HINT_KEY = 'treinador-xadrez-dica-nuvem'
 
@@ -23,7 +25,6 @@ export default function Dashboard() {
   const [hideCloud, setHideCloud] = useState(() => localStorage.getItem(CLOUD_HINT_KEY) === '1')
 
   const start = s.ratingLog[0]?.rating ?? profile.rating
-  const pct = Math.max(0, Math.min(100, ((profile.rating - start) / Math.max(1, profile.goal - start)) * 100))
   const missing = Math.max(0, profile.goal - profile.rating)
 
   function saveRating() {
@@ -59,14 +60,14 @@ export default function Dashboard() {
           <p className="muted">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
         <div className="streak" title="Dias seguidos treinando">
-          🔥 <strong>{streak}</strong> {streak === 1 ? 'dia' : 'dias'}
+          <Icon name="fogo" size={18} /> <strong>{streak}</strong> {streak === 1 ? 'dia seguido' : 'dias seguidos'}
         </div>
       </header>
 
       {sync.ready && !sync.userId && !hideCloud && (
         <section className="card cloud-hint">
-          <span className="cloud-icon" aria-hidden>
-            ☁
+          <span className="cloud-icon">
+            <Icon name="nuvem" size={28} />
           </span>
           <div className="cloud-text">
             <strong>Salve seu progresso na nuvem</strong>
@@ -92,10 +93,10 @@ export default function Dashboard() {
       <section className="card goal-card">
         <div className="goal-top">
           <div>
-            <div className="label">Rating atual ({platformName})</div>
+            <div className="label">Seu rating no {platformName}</div>
             {editing ? (
               <div className="inline-edit">
-                <input type="number" value={newRating} onChange={(e) => setNewRating(e.target.value)} autoFocus />
+                <input type="number" inputMode="numeric" aria-label="Novo rating" value={newRating} onChange={(e) => setNewRating(e.target.value)} autoFocus />
                 <button className="btn primary" onClick={saveRating}>
                   Salvar
                 </button>
@@ -107,7 +108,7 @@ export default function Dashboard() {
               <div className="big-number">
                 {profile.rating}
                 <button className="link-btn" onClick={() => setEditing(true)}>
-                  atualizar
+                  Atualizar
                 </button>
               </div>
             )}
@@ -117,18 +118,16 @@ export default function Dashboard() {
             <div className="big-number gold">{profile.goal}</div>
           </div>
         </div>
-        <div className="progress">
-          <div className="progress-fill" style={{ width: `${missing === 0 ? 100 : pct}%` }} />
-        </div>
-        <div className="goal-foot">
-          {missing === 0 ? (
-            <span>🏆 Meta alcançada! Que tal mirar {profile.goal + 200}?</span>
-          ) : (
-            <span>
-              Faltam <strong>{missing}</strong> pontos. Atualize seu rating toda semana para acompanhar a evolução.
-            </span>
-          )}
-        </div>
+        <PawnFile start={start} rating={profile.rating} goal={profile.goal} />
+        {missing === 0 ? (
+          <p className="goal-foot">
+            <Icon name="trofeu" size={18} /> Peão promovido: meta alcançada! Que tal mirar {profile.goal + 200}?
+          </p>
+        ) : (
+          <p className="goal-foot">
+            Faltam <strong>{missing}</strong> pontos para promover. Atualize seu rating uma vez por semana para o peão andar.
+          </p>
+        )}
         {s.ratingLog.length >= 2 && <RatingChart log={s.ratingLog} goal={profile.goal} />}
       </section>
 
@@ -171,9 +170,9 @@ export default function Dashboard() {
             />
             <Stat label="Erros para revisar" value={dueReview} sub="vencidos hoje" to="/taticas?modo=erros" />
             <Stat
-              label="Partidas vs bot"
-              value={`${gameStats.win}V ${gameStats.draw}E ${gameStats.loss}D`}
-              sub={lastGame ? `última: nível ${levelByNumber(lastGame.level).name}` : 'nenhuma ainda'}
+              label="Vitórias contra o bot"
+              value={s.games.length ? `${gameStats.win} de ${s.games.length}` : '—'}
+              sub={lastGame ? `${gameStats.draw} empates, ${gameStats.loss} derrotas · última no nível ${levelByNumber(lastGame.level).name}` : 'nenhuma partida ainda'}
               to="/jogar"
             />
           </div>
@@ -205,7 +204,7 @@ export default function Dashboard() {
           <div className="habits">
             {phase.habits.map((h) => (
               <div key={h} className="habit">
-                💡 {h}
+                <Icon name="dica" size={18} /> <span>{h}</span>
               </div>
             ))}
           </div>
@@ -265,8 +264,8 @@ function weakThemes(s: State) {
 
 function RatingChart({ log, goal }: { log: { date: string; rating: number }[]; goal: number }) {
   const W = 600
-  const H = 140
-  const pad = 24
+  const H = 150
+  const pad = 28
   const values = log.map((l) => l.rating)
   const min = Math.min(...values, goal) - 50
   const max = Math.max(...values, goal) + 50

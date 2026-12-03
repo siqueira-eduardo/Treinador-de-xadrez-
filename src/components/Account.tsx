@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useEffect, useState, type FormEvent } from 'react'
 import { changePassword, finishRecovery, sendPasswordReset, setNotice, signIn, signOutAndClear, signUp, syncNow, useSync } from '../lib/sync'
 
@@ -145,12 +146,12 @@ export function AccountCard() {
           </p>
           <p className={'sync-line ' + sync.status}>
             {sync.status === 'syncing'
-              ? '☁ Sincronizando…'
+              ? 'Sincronizando…'
               : sync.status === 'error'
-                ? `⚠ Não foi possível sincronizar: ${sync.error ?? ''}`
+                ? `Não foi possível sincronizar: ${sync.error ?? ''}`
                 : sync.lastSync
-                  ? `☁ Progresso salvo na nuvem ${ago(sync.lastSync, now)}`
-                  : '☁ Sincronização ativa'}
+                  ? `Progresso salvo na nuvem ${ago(sync.lastSync, now)}`
+                  : 'Sincronização ativa'}
           </p>
           <p className="muted small">Entre com a mesma conta em outro aparelho (celular, computador) para continuar de onde parou.</p>
           <div className="actions">
@@ -250,7 +251,16 @@ export function AccountOverlays() {
 export function SyncBadge() {
   const sync = useSync()
   if (!sync.ready) return null
-  if (!sync.userId) return <span className="sync-badge off">☁ Entrar / criar conta</span>
-  const label = sync.status === 'syncing' ? '☁ Sincronizando…' : sync.status === 'error' ? '⚠ Erro ao sincronizar' : '☁ Salvo na nuvem'
-  return <span className={'sync-badge ' + sync.status}>{label}</span>
+  if (!sync.userId)
+    return (
+      <span className="sync-badge off">
+        <Icon name="nuvem" size={16} /> Entrar / criar conta
+      </span>
+    )
+  const label = sync.status === 'syncing' ? 'Sincronizando…' : sync.status === 'error' ? 'Erro ao sincronizar' : 'Salvo na nuvem'
+  return (
+    <span className={'sync-badge ' + sync.status}>
+      <Icon name="nuvem" size={16} /> {label}
+    </span>
+  )
 }
