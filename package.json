@@ -9,7 +9,8 @@
     "prebuild": "node scripts/copy-engine.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:pages": "npm run build -- --outDir docs --emptyOutDir"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

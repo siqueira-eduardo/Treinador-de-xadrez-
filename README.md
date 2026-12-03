@@ -30,8 +30,18 @@ npm run dev      # http://localhost:5173
 npm run build    # gera a pasta dist/ (site estático)
 ```
 
-O build em `dist/` é estático e pode ser publicado em qualquer hospedagem (GitHub Pages, Vercel, Netlify…).
+O build em `dist/` é estático e pode ser publicado em qualquer hospedagem.
 O Stockfish é copiado de `node_modules/stockfish` para `public/engine/` automaticamente antes do `dev` e do `build`.
+
+### Publicação (GitHub Pages)
+
+O site publicado fica na pasta `docs/` (GitHub Pages → *Implantar a partir de uma ramificação* → pasta `/docs`).
+Depois de mudar o código, gere de novo e faça commit da pasta:
+
+```bash
+npm run build:pages
+git add docs && git commit -m "Atualiza site"
+```
 
 ## Estrutura
 
