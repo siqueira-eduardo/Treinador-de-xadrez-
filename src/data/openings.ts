@@ -4,7 +4,7 @@
 
 export type OpeningLine = {
   id: string
-  group: 'brancas' | 'pretas-e4' | 'pretas-d4' | 'armadilhas'
+  group: 'brancas' | 'pretas-e4' | 'pretas-d4' | 'armadilhas' | 'fischer'
   name: string
   /** Lado que você treina */
   side: 'w' | 'b'
@@ -36,6 +36,12 @@ export const OPENING_GROUPS: { id: OpeningLine['group']; title: string; intro: s
     id: 'armadilhas',
     title: 'Armadilhas que você precisa conhecer',
     intro: 'Armadilhas clássicas que aparecem MUITO abaixo de 1500. Aprenda para aplicar e para não cair.',
+  },
+  {
+    id: 'fischer',
+    title: 'Repertório do Fischer',
+    intro:
+      'As aberturas que Bobby Fischer usava: 1.e4 de brancas, a Najdorf contra 1.e4 e a Índia do Rei contra 1.d4. São mais teóricas que o repertório acima — aprenda depois do básico, ou agora se você quer jogar como ele.',
   },
 ]
 
@@ -311,5 +317,88 @@ export const OPENINGS: OpeningLine[] = [
       13: 'Mate sufocado! (Se as brancas jogarem 4.Nxd4 ou 4.c3, a armadilha não funciona — não abuse dela.)',
     },
     summary: 'Ganância é punida: o cavalo que come e5 deixa a ala do rei sem defesa.',
+  },
+
+  // ───────── Repertório do Fischer ─────────
+  {
+    id: 'fischer-ruy-trocas',
+    group: 'fischer',
+    name: 'Ruy Lopez, Variante das Trocas (brancas)',
+    side: 'w',
+    moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Bxc6', 'dxc6', 'O-O', 'f6', 'd4', 'exd4', 'Nxd4', 'c5', 'Nb3', 'Qxd1', 'Rxd1'],
+    notes: {
+      0: 'Fischer dizia que 1.e4 era "o melhor lance, comprovado na prática".',
+      2: 'Desenvolve atacando e5.',
+      4: 'A Ruy Lopez (Espanhola): o bispo pressiona o cavalo que defende e5.',
+      6: 'A Variante das Trocas, que Fischer reviveu: ele entrega o par de bispos para estragar os peões pretos.',
+      7: 'Os peões pretos ficam dobrados na coluna c.',
+      8: 'Rei seguro primeiro.',
+      9: 'Uma das defesas mais sólidas para e5.',
+      10: 'Abre o centro.',
+      12: 'O cavalo centralizado.',
+      13: 'Expulsa o cavalo.',
+      14: 'O cavalo recua; a troca de damas fica natural.',
+      15: 'As pretas trocam as damas.',
+      16: 'O plano do Fischer: no final, as brancas têm 4 peões contra 3 no lado do rei e conseguem criar um peão passado; os peões dobrados das pretas não. Técnica de final era a especialidade dele.',
+    },
+    summary: 'Troca cedo, simplifica e vai para um final em que só as brancas têm chances. O estilo limpo do Fischer.',
+  },
+  {
+    id: 'fischer-sozin',
+    group: 'fischer',
+    name: 'Contra a Siciliana: Ataque Fischer–Sozin (6.Bc4)',
+    side: 'w',
+    moves: ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6', 'Bc4', 'e6', 'Bb3'],
+    notes: {
+      0: 'Fischer jogou 1.e4 em quase todas as partidas de brancas.',
+      1: 'A Defesa Siciliana, a resposta mais popular a 1.e4.',
+      4: 'Abre o centro: a Siciliana Aberta.',
+      6: 'O cavalo volta para o centro.',
+      7: 'Ataca e4.',
+      8: 'Defende e4 e desenvolve.',
+      9: 'A Najdorf, a defesa preferida do próprio Fischer de pretas.',
+      10: 'O bispo mira f7 e e6, apontando para onde o rei preto vai rocar.',
+      11: 'Fecha a diagonal do bispo.',
+      12: 'Recua antes de ser atacado por ...b5 e continua mirando e6 e f7. Depois vem o roque e f4–f5 para abrir linhas.',
+    },
+    summary: 'O bispo em c4/b3 aponta para o rei preto. Plano: rocar, avançar f4–f5 e atacar.',
+  },
+  {
+    id: 'fischer-najdorf',
+    group: 'fischer',
+    name: 'Siciliana Najdorf (pretas)',
+    side: 'b',
+    moves: ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6', 'Be2', 'e5', 'Nb3', 'Be7', 'O-O', 'O-O'],
+    notes: {
+      1: 'A Siciliana. Fischer jogou a Najdorf a carreira inteira.',
+      3: 'Prepara ...Nf6 sem permitir e5.',
+      5: 'Troca o peão c pelo peão d: as pretas ficam com mais peões no centro.',
+      7: 'Ataca e4 e obriga Nc3.',
+      9: 'O lance da Najdorf: controla b5 e prepara ...e5 ou ...b5.',
+      10: '6.Be2 é a linha clássica, mais tranquila.',
+      11: 'As pretas ganham espaço e expulsam o cavalo do centro.',
+      13: 'Desenvolve e prepara o roque.',
+      15: 'Rei seguro e bom jogo: o plano é ...Be6, ...Nbd7 e, na hora certa, ...b5 ou ...d5.',
+    },
+    summary: '...a6 e ...e5: espaço no centro, desenvolvimento rápido e contra-ataque na ala da dama.',
+  },
+  {
+    id: 'fischer-indiana-rei',
+    group: 'fischer',
+    name: 'Índia do Rei contra 1.d4 (pretas)',
+    side: 'b',
+    moves: ['d4', 'Nf6', 'c4', 'g6', 'Nc3', 'Bg7', 'e4', 'd6', 'Nf3', 'O-O', 'Be2', 'e5', 'O-O', 'Nc6', 'd5', 'Ne7'],
+    notes: {
+      1: 'Lance flexível: controla e4.',
+      3: 'Prepara o fianqueto do bispo.',
+      5: 'O bispo em g7 mira o centro pela grande diagonal.',
+      7: 'As pretas deixam as brancas ocuparem o centro para atacá-lo depois.',
+      9: 'Rei seguro primeiro.',
+      11: 'O golpe no centro, típico da Índia do Rei.',
+      13: 'Pressiona d4.',
+      14: 'As brancas fecham o centro.',
+      15: 'O cavalo vai para o lado do rei. Plano: ...Nd7 (ou ...Ne8) e ...f5, atacando o rei branco.',
+    },
+    summary: 'Deixe as brancas pegarem o centro, golpeie com ...e5 e, com o centro fechado, ataque o rei com ...f5.',
   },
 ]

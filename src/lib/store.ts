@@ -85,7 +85,11 @@ export type State = {
   resetAt: number
   /** cartas de revisão já dominadas/removidas: id → quando (ISO) */
   removed: Record<string, string>
+  /** "Jogue como Fischer": melhor % de acerto por partida */
+  fischer: Record<string, FischerProgress>
 }
+
+export type FischerProgress = { best: number; plays: number; last: number }
 
 const KEY = 'treinador-xadrez-v1'
 
@@ -103,6 +107,7 @@ function initial(): State {
     updatedAt: 0,
     resetAt: 0,
     removed: {},
+    fischer: {},
   }
 }
 
@@ -149,7 +154,7 @@ export function replaceState(next: State) {
 
 export function normalize(parsed: Partial<State>): State {
   const base = initial()
-  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {} } as State
+  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {}, fischer: parsed.fischer ?? {} } as State
 }
 
 export function subscribe(l: () => void) {

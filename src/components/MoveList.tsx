@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 type Props = {
   sans: string[]
@@ -6,7 +6,7 @@ type Props = {
   current?: number
   onSelect?: (ply: number) => void
   /** classe CSS extra por meio-lance (ex.: blunder) */
-  marks?: Record<number, { cls: string; symbol: string }>
+  marks?: Record<number, { cls: string; symbol?: string; icon?: ReactNode }>
   startsWithBlack?: boolean
   startMoveNumber?: number
 }
@@ -45,6 +45,7 @@ export function MoveList({ sans, current, onSelect, marks, startsWithBlack = fal
         className={'mv' + (ply === current ? ' cur' : '') + (mark ? ' ' + mark.cls : '') + (onSelect ? ' clickable' : '')}
         onClick={onSelect ? () => onSelect(ply) : undefined}
       >
+        {mark?.icon}
         {sans[ply]}
         {mark?.symbol && <sup>{mark.symbol}</sup>}
       </span>

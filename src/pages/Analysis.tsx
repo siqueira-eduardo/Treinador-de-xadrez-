@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Board } from '../components/Board'
+import { Board, type BoardMove } from '../components/Board'
+import { ClassIcon } from '../components/ClassIcon'
+import { EvalGraph } from '../components/EvalGraph'
 import { EvalBar } from '../components/EvalBar'
 import { MoveList } from '../components/MoveList'
-import { CLASS_LABEL, CLASS_SYMBOL, analyzeGame, explainPly, parseGame, type AnalyzedPly, type GameAnalysis } from '../lib/analysis'
-import { formatEval, pgnHeader, splitPgns, todayKey, type Color } from '../lib/chess'
-import { engine } from '../lib/engine'
+import { CLASS_LABEL, CLASS_ORDER, CLASS_PHRASE, KEY_CLASSES, analyzeGame, explainPly, parseGame, type AnalyzedPly, type GameAnalysis, type MoveClass } from '../lib/analysis'
+import { Chess, formatEval, pgnHeader, splitPgns, todayKey, winPercent, type Color } from '../lib/chess'
+import { engine, lineToCp } from '../lib/engine'
 import { bumpDaily, update, useStore } from '../lib/store'
 
 type Source = 'colar' | 'online' | 'bot'
@@ -235,6 +237,11 @@ function Picker({ onPick }: { onPick: (pgn: string, color: Color) => void }) {
   )
 }
 
+const BAD = new Set<MoveClass>(['inaccuracy', 'mistake', 'blunder', 'miss'])
+const LIST_ICONS = new Set<MoveClass>(['brilliant', 'great', 'best', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'])
+
+type Retry = { status: 'trying' | 'checking' | 'wrong' | 'right' | 'revealed'; msg: string; fen?: string }
+
 function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myColor: Color; setMyColor: (c: Color) => void; onBack: () => void }) {
   const [depth, setDepth] = useState(12)
   const [progress, setProgress] = useState<[number, number] | null>(null)
@@ -243,6 +250,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
   const [cur, setCur] = useState(-1)
   const [showBest, setShowBest] = useState(false)
   const [added, setAdded] = useState<number | null>(null)
+  const [retry, setRetry] = useState<Retry | null>(null)
   const runId = useRef(0)
 
   const parsed = useMemo(() => {
@@ -274,11 +282,24 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
 
   useEffect(() => {
     run(12)
-    return () => engine.cancel('analysis')
+    return () => {
+      engine.cancel('analysis')
+      engine.cancel('retry')
+    }
   }, [run])
 
   const plies = analysis?.plies ?? []
   const total = parsed ? parsed.game.history().length : 0
+
+  const go = useCallback(
+    (i: number) => {
+      engine.cancel('retry')
+      setCur(Math.max(-1, Math.min(total - 1, i)))
+      setShowBest(false)
+      setRetry(null)
+    },
+    [total],
+  )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -286,7 +307,9 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
       if (e.key === 'ArrowLeft') setCur((c) => Math.max(-1, c - 1))
       else if (e.key === 'ArrowRight') setCur((c) => Math.min(total - 1, c + 1))
       else return
+      engine.cancel('retry')
       setShowBest(false)
+      setRetry(null)
       e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
@@ -308,27 +331,28 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
   const sans = history.map((m) => m.san)
   const startFen = history[0]?.before ?? parsed.game.fen()
   const ply: AnalyzedPly | undefined = cur >= 0 ? plies[cur] : undefined
-  const boardFen = cur < 0 ? startFen : showBest && ply ? ply.fenBefore : history[cur].after
-  const lastMove: [string, string] | null = cur >= 0 && !showBest ? [history[cur].from, history[cur].to] : null
-  const arrows =
-    showBest && ply
-      ? [
-          ...(ply.bestUci ? [{ startSquare: ply.bestUci.slice(0, 2), endSquare: ply.bestUci.slice(2, 4), color: 'rgba(129,182,76,0.9)' }] : []),
-          { startSquare: ply.uci.slice(0, 2), endSquare: ply.uci.slice(2, 4), color: 'rgba(224,93,68,0.8)' },
-        ]
+  const inRetry = !!(retry && ply)
+  const boardFen = inRetry ? (retry!.fen ?? ply!.fenBefore) : cur < 0 ? startFen : showBest && ply ? ply.fenBefore : history[cur].after
+  const lastMove: [string, string] | null = !inRetry && cur >= 0 && !showBest ? [history[cur].from, history[cur].to] : null
+  const bestArrow = ply?.bestUci ? [{ startSquare: ply.bestUci.slice(0, 2), endSquare: ply.bestUci.slice(2, 4), color: 'rgba(129,182,76,0.9)' }] : []
+  const arrows = inRetry
+    ? retry!.status === 'revealed'
+      ? bestArrow
       : []
-  const evalCp = !analysis ? null : cur < 0 ? (plies[0]?.evalBefore ?? 0) : showBest && ply ? ply.evalBefore : plies[cur]?.evalAfter ?? 0
+    : showBest && ply
+      ? [...bestArrow, { startSquare: ply.uci.slice(0, 2), endSquare: ply.uci.slice(2, 4), color: 'rgba(224,93,68,0.8)' }]
+      : []
+  const badge = !inRetry && !showBest && ply && analysis ? { square: ply.uci.slice(2, 4), node: <ClassIcon cls={ply.cls} /> } : null
+  const evalCp = !analysis ? null : cur < 0 ? (plies[0]?.evalBefore ?? 0) : (showBest || inRetry) && ply ? ply.evalBefore : (plies[cur]?.evalAfter ?? 0)
 
-  const marks: Record<number, { cls: string; symbol: string }> = {}
-  for (const p of plies) if (p.cls !== 'good') marks[p.ply] = { cls: p.cls, symbol: CLASS_SYMBOL[p.cls] }
+  const marks: Record<number, { cls: string; icon?: ReactNode }> = {}
+  for (const p of plies) marks[p.ply] = { cls: 'c-' + p.cls, icon: LIST_ICONS.has(p.cls) ? <ClassIcon cls={p.cls} size="sm" /> : undefined }
 
-  const myMistakes = plies.filter((p) => p.color === myColor && (p.cls === 'mistake' || p.cls === 'blunder'))
+  const keyMoments = plies.filter((p) => KEY_CLASSES.includes(p.cls))
+  const nextKey = keyMoments.find((p) => p.ply > cur)
+  const prevKey = [...keyMoments].reverse().find((p) => p.ply < cur)
+  const myMistakes = plies.filter((p) => p.color === myColor && (p.cls === 'mistake' || p.cls === 'blunder' || p.cls === 'miss'))
   const firstBig = myMistakes[0]
-
-  function go(i: number) {
-    setCur(Math.max(-1, Math.min(total - 1, i)))
-    setShowBest(false)
-  }
 
   function addToReview(list: AnalyzedPly[]) {
     let n = 0
@@ -356,8 +380,53 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
     setAdded(n)
   }
 
+  function startRetry() {
+    if (!ply) return
+    setShowBest(false)
+    setRetry({ status: 'trying', msg: `Ache um lance melhor que ${ply.san} para as ${ply.color === 'w' ? 'brancas' : 'pretas'}.` })
+  }
+
+  function onRetryMove(m: BoardMove): boolean {
+    if (!ply || !retry || (retry.status !== 'trying' && retry.status !== 'wrong')) return false
+    const g = new Chess(ply.fenBefore)
+    let mv
+    try {
+      mv = g.move({ from: m.from, to: m.to, promotion: m.promotion })
+    } catch {
+      return false
+    }
+    const uci = mv.from + mv.to + (mv.promotion ?? '')
+    if (uci === ply.uci) {
+      setRetry({ status: 'wrong', msg: `Esse é o lance da partida (${ply.san}). Procure outro!` })
+      return false
+    }
+    if (uci === ply.bestUci) {
+      setRetry({ status: 'right', msg: `Correto! ${mv.san} é o melhor lance.`, fen: g.fen() })
+      return true
+    }
+    const san = mv.san
+    const fen = g.fen()
+    const p = ply
+    setRetry({ status: 'checking', msg: 'Verificando seu lance…' })
+    void (async () => {
+      let cp: number
+      if (g.isCheckmate()) cp = 10000
+      else if (g.isDraw()) cp = 0
+      else {
+        const r = await engine.search(fen, { depth: 12, tag: 'retry' })
+        cp = r.lines[0] ? -lineToCp(r.lines[0]) : 0
+      }
+      const sign = p.color === 'w' ? 1 : -1
+      const drop = winPercent(sign * p.evalBefore) - winPercent(cp)
+      if (drop <= 3) setRetry({ status: 'right', msg: `Boa! ${san} também resolve${p.bestSan ? ` (o motor preferia ${p.bestSan})` : ''}.`, fen })
+      else setRetry({ status: 'wrong', msg: `${san} não é o melhor. Tente de novo!` })
+    })()
+    return false
+  }
+
   const white = analysis?.headers.White ?? pgnHeader(pgn, 'White') ?? 'Brancas'
   const black = analysis?.headers.Black ?? pgnHeader(pgn, 'Black') ?? 'Pretas'
+  const flip = myColor === 'b'
 
   return (
     <div className="page">
@@ -369,7 +438,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
           <h1>
             {white} × {black}
           </h1>
-          <p className="muted">
+          <p className="muted keep">
             Resultado: {pgnHeader(pgn, 'Result') ?? '*'} · Eu joguei de{' '}
             <button className={'mini-seg' + (myColor === 'w' ? ' on' : '')} onClick={() => setMyColor('w')}>
               Brancas
@@ -384,7 +453,16 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
       <div className="train-layout">
         <div className="board-col with-eval">
           <EvalBar cp={evalCp} orientation={myColor === 'w' ? 'white' : 'black'} />
-          <Board fen={boardFen} orientation={myColor === 'w' ? 'white' : 'black'} lastMove={lastMove} arrows={arrows} id="analysis" />
+          <Board
+            fen={boardFen}
+            orientation={myColor === 'w' ? 'white' : 'black'}
+            lastMove={lastMove}
+            arrows={arrows}
+            badge={badge}
+            movable={inRetry && (retry!.status === 'trying' || retry!.status === 'wrong') ? ply!.color : false}
+            onMove={onRetryMove}
+            id="analysis"
+          />
           <div className="nav-btns">
             <button className="btn ghost" onClick={() => go(-1)} aria-label="Início">
               ⏮
@@ -404,7 +482,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
         <div className="side-col">
           {progress && (
             <div className="card">
-              <div className="label">Analisando com Stockfish (profundidade {depth})…</div>
+              <div className="label">Revisando a partida com o Stockfish (profundidade {depth})…</div>
               <div className="progress">
                 <div className="progress-fill" style={{ width: `${(progress[0] / progress[1]) * 100}%` }} />
               </div>
@@ -415,19 +493,51 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
           )}
           {err && <div className="card error">{err}</div>}
 
-          {analysis && (
-            <div className="card summary">
-              <div className="acc-row">
-                {(['w', 'b'] as Color[]).map((c) => (
-                  <div key={c} className={'acc' + (c === myColor ? ' me' : '')}>
-                    <div className="label">{c === 'w' ? 'Brancas' : 'Pretas'}{c === myColor ? ' (você)' : ''}</div>
-                    <div className="acc-value">{analysis.accuracy[c]}%</div>
-                    <div className="small">
-                      <span className="cls-blunder">{analysis.counts[c].blunder} ??</span> · <span className="cls-mistake">{analysis.counts[c].mistake} ?</span> ·{' '}
-                      <span className="cls-inaccuracy">{analysis.counts[c].inaccuracy} ?!</span>
-                    </div>
-                  </div>
-                ))}
+          {analysis && cur < 0 && (
+            <div className="card review-summary">
+              <h2>Revisão da partida</h2>
+              {analysis.opening && (
+                <p className="opening-name">
+                  <ClassIcon cls="book" size="sm" /> {analysis.opening}
+                </p>
+              )}
+              <div className="rs-grid">
+                <div className={'rs-player' + (myColor === 'w' ? ' me' : '')}>
+                  <span className="rs-dot w" /> {white}
+                  {myColor === 'w' && <span className="you">você</span>}
+                </div>
+                <div />
+                <div className={'rs-player right' + (myColor === 'b' ? ' me' : '')}>
+                  {myColor === 'b' && <span className="you">você</span>}
+                  {black} <span className="rs-dot b" />
+                </div>
+                <div className="acc-box w">{analysis.accuracy.w.toFixed(1)}</div>
+                <div className="rs-label">Precisão</div>
+                <div className="acc-box b">{analysis.accuracy.b.toFixed(1)}</div>
+              </div>
+              <EvalGraph plies={plies} current={cur} onSelect={go} flip={flip} />
+              <table className="class-table">
+                <tbody>
+                  {CLASS_ORDER.map((c) => (
+                    <tr key={c}>
+                      <td className={'cnt' + (analysis.counts.w[c] ? ' has c-' + c : '')}>{analysis.counts.w[c]}</td>
+                      <td className="lbl">
+                        <ClassIcon cls={c} size="sm" /> {CLASS_LABEL[c]}
+                      </td>
+                      <td className={'cnt' + (analysis.counts.b[c] ? ' has c-' + c : '')}>{analysis.counts.b[c]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="actions">
+                <button className="btn primary big-wide" onClick={() => go(0)}>
+                  Começar revisão ▶
+                </button>
+                {firstBig && (
+                  <button className="btn ghost" onClick={() => go(firstBig.ply)}>
+                    Ir para meu 1º erro
+                  </button>
+                )}
               </div>
               <div className="depth-row small muted">
                 Profundidade:
@@ -448,31 +558,71 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
           )}
 
           {ply && analysis && (
-            <div className={'card ply-card cls-' + ply.cls}>
-              <div className="ply-head">
-                <strong>
-                  {ply.moveNumber}
-                  {ply.color === 'w' ? '.' : '...'} {ply.san}
-                </strong>
-                <span className={'cls-tag cls-' + ply.cls}>{CLASS_LABEL[ply.cls]}</span>
-                <span className="muted small">{formatEval(ply.evalAfter)}</span>
-              </div>
-              <p>{explainPly(ply)}</p>
-              {ply.cls !== 'best' && ply.bestLine.length > 0 && (
-                <p className="small muted">Melhor linha: {ply.bestLine.join(' ')}</p>
-              )}
-              {(ply.cls === 'mistake' || ply.cls === 'blunder' || ply.cls === 'inaccuracy') && (
-                <div className="actions">
-                  <button className="btn ghost" onClick={() => setShowBest((v) => !v)}>
-                    {showBest ? 'Ver o lance jogado' : '👁 Mostrar o melhor lance'}
-                  </button>
-                  {ply.color === myColor && (
-                    <button className="btn ghost" onClick={() => addToReview([ply])}>
-                      + Treinar esta posição
-                    </button>
-                  )}
+            <div className={'card coach c-' + ply.cls}>
+              <div className="coach-head">
+                <ClassIcon cls={ply.cls} size="lg" />
+                <div className="coach-title">
+                  <strong>
+                    {ply.moveNumber}
+                    {ply.color === 'w' ? '.' : '...'} {ply.san}
+                  </strong>{' '}
+                  {CLASS_PHRASE[ply.cls]}
                 </div>
-              )}
+                <span className={'eval-pill ' + (ply.evalAfter >= 0 ? 'w' : 'b')}>{formatEval(ply.evalAfter)}</span>
+              </div>
+              <p className={'coach-text' + (retry ? ' retry-' + retry.status : '')}>{retry ? retry.msg : explainPly(ply)}</p>
+              {!retry && BAD.has(ply.cls) && ply.bestLine.length > 1 && <p className="small muted">Melhor linha: {ply.bestLine.join(' ')}</p>}
+              <div className="actions">
+                {!retry && BAD.has(ply.cls) && ply.bestUci && (
+                  <button className="btn primary" onClick={startRetry}>
+                    ↻ Tentar de novo
+                  </button>
+                )}
+                {retry && (retry.status === 'trying' || retry.status === 'wrong') && (
+                  <button className="btn ghost" onClick={() => setRetry({ status: 'revealed', msg: `A solução era ${ply.bestSan}.` })}>
+                    Mostrar solução
+                  </button>
+                )}
+                {retry && (
+                  <button
+                    className="btn ghost"
+                    onClick={() => {
+                      engine.cancel('retry')
+                      setRetry(null)
+                    }}
+                  >
+                    Voltar ao lance da partida
+                  </button>
+                )}
+                {!retry && ply.cls !== 'best' && ply.cls !== 'book' && ply.cls !== 'forced' && ply.bestSan && (
+                  <button className="btn ghost" onClick={() => setShowBest((v) => !v)}>
+                    {showBest ? 'Ver o lance jogado' : 'Melhor lance'}
+                  </button>
+                )}
+                {!retry && BAD.has(ply.cls) && ply.color === myColor && (
+                  <button className="btn ghost" onClick={() => addToReview([ply])}>
+                    + Treinar depois
+                  </button>
+                )}
+              </div>
+              <div className="coach-nav">
+                <span className="small muted">Momentos-chave</span>
+                <button className="btn ghost" disabled={!prevKey} onClick={() => prevKey && go(prevKey.ply)} aria-label="Momento-chave anterior">
+                  ◀
+                </button>
+                <button className="btn ghost" disabled={!nextKey} onClick={() => nextKey && go(nextKey.ply)} aria-label="Próximo momento-chave">
+                  ▶
+                </button>
+                <button className="btn ghost" onClick={() => go(-1)}>
+                  Resumo
+                </button>
+              </div>
+            </div>
+          )}
+
+          {analysis && cur >= 0 && (
+            <div className="card graph-card">
+              <EvalGraph plies={plies} current={cur} onSelect={go} flip={flip} />
             </div>
           )}
 
@@ -482,7 +632,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
 
           {analysis && (
             <div className="card">
-              <h3>Seus momentos-chave</h3>
+              <h3>Seus erros para treinar</h3>
               {myMistakes.length === 0 ? (
                 <p className="muted">Nenhum erro grave seu nesta partida. 👏</p>
               ) : (
@@ -494,10 +644,11 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
                   )}
                   <div className="chips">
                     {myMistakes.map((p) => (
-                      <button key={p.ply} className={'chip cls-' + p.cls} onClick={() => go(p.ply)}>
+                      <button key={p.ply} className={'chip c-' + p.cls} onClick={() => go(p.ply)}>
+                        <ClassIcon cls={p.cls} size="sm" />
                         {p.moveNumber}
                         {p.color === 'w' ? '.' : '...'}
-                        {p.san} {CLASS_SYMBOL[p.cls]}
+                        {p.san}
                       </button>
                     ))}
                   </div>

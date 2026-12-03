@@ -11,9 +11,10 @@ Com uma **conta (opcional)**, o progresso também é salvo na nuvem e sincroniza
 | **Painel** | Meta 1500 com barra de progresso e gráfico, treino do dia (ajustado ao seu tempo), fase atual do roteiro, temas táticos mais fracos e sequência de dias. |
 | **Táticas** | ~6.500 puzzles reais do Lichess (400–2100). Modo adaptativo (seu rating de puzzles sobe/desce), modo **por tema** (garfo, cravada, mate no corredor…) e **Meus erros** com repetição espaçada (1, 3, 7, 14, 30 dias). |
 | **Jogar** | 8 níveis de bot (≈500 a ≈2200). **Modo treinador**: avisa quando seu lance entrega material ou permite mate e deixa você pensar de novo. |
-| **Análise** | Analisa suas partidas com Stockfish: precisão, imprecisões (?!), erros (?) e capivaradas (??), melhor lance com setas. Importa partidas do **Chess.com** e do **Lichess** pelo usuário, ou PGN colado. Seus erros viram exercícios. |
+| **Análise** | **Revisão da partida** no estilo dos grandes sites: nome da abertura, precisão de cada lado, gráfico de avaliação e cada lance classificado com ícone (brilhante !!, ótimo !, melhor, excelente, bom, livro, imprecisão ?!, erro ?, chance perdida, capivarada ??). Um "treinador" explica cada lance, mostra o melhor e deixa você **tentar de novo** no tabuleiro. Importa partidas do **Chess.com** e do **Lichess** pelo usuário, ou PGN colado. Seus erros viram exercícios. |
 | **Aberturas** | Repertório pequeno e sólido (1.e4 com Italiana; 1...e5 e Gambito da Dama Recusado de pretas) + armadilhas clássicas. Modo estudar (com a ideia de cada lance) e modo treinar (repetição espaçada). |
 | **Conta (opcional)** | Cadastro e login com e-mail e senha, "esqueci minha senha". O progresso é salvo na nuvem (Supabase) e juntado automaticamente entre aparelhos. Sem conta, tudo continua funcionando só no navegador. |
+| **Fischer** | "Jogue como Fischer": adivinhe os lances de 7 partidas famosas do Bobby Fischer (com nota para cada lance), os princípios do estilo dele e o repertório dele em Aberturas. |
 | **Finais** | Mates básicos, oposição, regra do quadrado, Lucena e Philidor — jogando contra o Stockfish em força máxima. |
 
 ### Por que esse plano
@@ -62,9 +63,9 @@ git add docs && git commit -m "Atualiza site"
 ```
 src/
   lib/        motor (worker Stockfish), bot, análise, puzzles, armazenamento, conta e sincronização
-  data/       temas táticos, aberturas, finais e plano de estudo
-  components/ tabuleiro, barra de avaliação, lista de lances, conta/login
-  pages/      Painel, Táticas, Jogar, Análise, Aberturas, Finais, Ajustes
+  data/       temas táticos, aberturas (e nomes ECO), finais, partidas do Fischer e plano de estudo
+  components/ tabuleiro, barra e gráfico de avaliação, ícones de lance, lista de lances, conta/login
+  pages/      Painel, Táticas, Jogar, Análise, Aberturas, Finais, Fischer, Ajustes
 public/
   puzzles.json  amostra do banco de puzzles do Lichess
 supabase/

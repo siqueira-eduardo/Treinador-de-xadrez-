@@ -8,6 +8,7 @@ import Analysis from './pages/Analysis'
 import Openings from './pages/Openings'
 import Endgames from './pages/Endgames'
 import Settings from './pages/Settings'
+import Fischer from './pages/Fischer'
 import { AccountOverlays, SyncBadge } from './components/Account'
 
 const NAV = [
@@ -17,6 +18,7 @@ const NAV = [
   { to: '/analise', label: 'Análise', icon: '🔍' },
   { to: '/aberturas', label: 'Aberturas', icon: '📖' },
   { to: '/finais', label: 'Finais', icon: '♚' },
+  { to: '/fischer', label: 'Fischer', icon: '♔' },
 ]
 
 export default function App() {
@@ -68,6 +70,7 @@ export default function App() {
             <Route path="/analise" element={<Analysis />} />
             <Route path="/aberturas" element={<Openings />} />
             <Route path="/finais" element={<Endgames />} />
+            <Route path="/fischer" element={<Fischer />} />
             <Route path="/config" element={<Settings />} />
             <Route path="*" element={<Dashboard />} />
           </Routes>

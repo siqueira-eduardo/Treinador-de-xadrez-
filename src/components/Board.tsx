@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Chessboard, type Arrow } from 'react-chessboard'
 import { Chess, type Square } from '../lib/chess'
 
@@ -15,6 +15,8 @@ type Props = {
   arrows?: Arrow[]
   highlights?: Record<string, CSSProperties>
   id?: string
+  /** selo (ex.: ícone de classificação) no canto de uma casa */
+  badge?: { square: string; node: ReactNode } | null
 }
 
 const LAST_MOVE: CSSProperties = { background: 'rgba(155, 199, 0, 0.41)' }
@@ -23,7 +25,7 @@ const CHECK: CSSProperties = {
   background: 'radial-gradient(ellipse at center, rgba(255,0,0,0.85) 0%, rgba(231,0,0,0.5) 30%, rgba(169,0,0,0) 75%)',
 }
 
-export function Board({ fen, orientation = 'white', movable = false, onMove, lastMove, arrows, highlights, id }: Props) {
+export function Board({ fen, orientation = 'white', movable = false, onMove, lastMove, arrows, highlights, id, badge }: Props) {
   const [selected, setSelected] = useState<Square | null>(null)
   const [promo, setPromo] = useState<{ from: Square; to: Square; color: 'w' | 'b' } | null>(null)
   const [prevFen, setPrevFen] = useState(fen)
@@ -128,6 +130,7 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
           onSquareClick: ({ square }) => onSquareClick(square as Square),
         }}
       />
+      {badge && <SquareBadge square={badge.square} orientation={orientation} node={badge.node} />}
       {promo && (
         <div className="promo-overlay" onClick={() => setPromo(null)}>
           <div className="promo-box" onClick={(e) => e.stopPropagation()}>
@@ -151,6 +154,18 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function SquareBadge({ square, orientation, node }: { square: string; orientation: 'white' | 'black'; node: ReactNode }) {
+  const file = square.charCodeAt(0) - 97
+  const rank = Number(square[1]) - 1
+  const col = orientation === 'white' ? file : 7 - file
+  const row = orientation === 'white' ? 7 - rank : rank
+  return (
+    <div className="square-badge" style={{ left: `${(col + 1) * 12.5}%`, top: `${row * 12.5}%` }} aria-hidden>
+      {node}
     </div>
   )
 }
