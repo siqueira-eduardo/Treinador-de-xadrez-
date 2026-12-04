@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { todayKey } from '../lib/chess'
 import { emptyDaily, trainingStreak, update, useStore, type State } from '../lib/store'
@@ -16,7 +16,14 @@ export default function Dashboard() {
   const profile = s.profile!
   const today = { ...emptyDaily(), ...s.daily[todayKey()] }
   const phase = phaseFor(profile.rating)
-  const tasks = dailyTasks(profile.dailyMinutes, profile.rating)
+  // o conteúdo do curso é baixado à parte (o Painel abre rápido)
+  const [course, setCourse] = useState<typeof import('../data/lessons') | null>(null)
+  useEffect(() => {
+    import('../data/lessons').then(setCourse, () => {})
+  }, [])
+  const lessonsDone = course ? course.LESSONS.filter((l) => s.aulas[l.id]?.done).length : 0
+  const nextLesson = course?.LESSONS.find((l) => !s.aulas[l.id]?.done)
+  const tasks = dailyTasks(profile.dailyMinutes, profile.rating, { courseDone: !!course && !nextLesson })
   const done = tasks.filter((t) => (today[t.key] ?? 0) >= t.target).length
   const streak = trainingStreak(s)
   const [editing, setEditing] = useState(false)
@@ -86,6 +93,26 @@ export default function Dashboard() {
             >
               Agora não
             </button>
+          </div>
+        </section>
+      )}
+
+      {course && nextLesson && (
+        <section className="card course-cta">
+          <span className="cloud-icon">
+            <Icon name="aulas" size={28} />
+          </span>
+          <div className="cloud-text">
+            <span className="label">
+              {lessonsDone ? 'Continue o curso' : 'Comece o curso'} · aula {course.LESSONS.indexOf(nextLesson) + 1} de {course.LESSONS.length}
+            </span>
+            <strong>{nextLesson.title}</strong>
+            <span className="muted small">{nextLesson.short}</span>
+          </div>
+          <div className="actions">
+            <Link className="btn primary" to={`/aulas/${nextLesson.id}`}>
+              {lessonsDone ? 'Continuar' : 'Começar'}
+            </Link>
           </div>
         </section>
       )}

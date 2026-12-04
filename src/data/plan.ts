@@ -78,10 +78,13 @@ export type DailyTask = {
 }
 
 /** Tarefas do dia, ajustadas ao tempo disponível e à fase. */
-export function dailyTasks(minutes: number, rating: number): DailyTask[] {
+export function dailyTasks(minutes: number, rating: number, opts: { courseDone?: boolean } = {}): DailyTask[] {
   const phase = phaseFor(rating).id
   const puzzles = minutes >= 60 ? 25 : minutes >= 40 ? 18 : 10
-  const tasks: DailyTask[] = [{ id: 'puzzles', label: `Resolver ${puzzles} puzzles`, target: puzzles, key: 'puzzlesOk', to: '/taticas' }]
+  const tasks: DailyTask[] = []
+  // enquanto o curso não termina, uma aula por dia vem primeiro
+  if (!opts.courseDone) tasks.push({ id: 'lesson', label: 'Fazer 1 aula do curso', target: 1, key: 'lessons', to: '/aulas' })
+  tasks.push({ id: 'puzzles', label: `Resolver ${puzzles} puzzles`, target: puzzles, key: 'puzzlesOk', to: '/taticas' })
   tasks.push({ id: 'review', label: 'Revisar 3 erros antigos', target: 3, key: 'mistakes', to: '/taticas?modo=erros' })
   tasks.push({ id: 'calc', label: 'Calcular 3 linhas sem mexer', target: 3, key: 'calc', to: '/calculo' })
   if (minutes >= 40) {

@@ -25,6 +25,8 @@ export type DailyStats = {
   mistakes: number
   /** linhas do "Calcule sem mexer" */
   calc?: number
+  /** aulas do curso concluídas */
+  lessons?: number
 }
 
 export type ThemeStat = { a: number; s: number }
@@ -91,10 +93,14 @@ export type State = {
   fischer: Record<string, FischerProgress>
   /** "Calcule sem mexer": acertos por nível (2, 3 ou 4 lances) */
   calc: Record<string, CalcProgress>
+  /** Curso "Aulas": progresso por aula */
+  aulas: Record<string, AulaProgress>
 }
 
 export type FischerProgress = { best: number; plays: number; last: number }
 export type CalcProgress = { ok: number; total: number; streak: number; best: number }
+/** best = exercícios resolvidos sozinho (melhor vez); total = exercícios da aula */
+export type AulaProgress = { done: boolean; best: number; total: number; date: string }
 
 const KEY = 'treinador-xadrez-v1'
 
@@ -114,6 +120,7 @@ function initial(): State {
     removed: {},
     fischer: {},
     calc: {},
+    aulas: {},
   }
 }
 
@@ -160,7 +167,7 @@ export function replaceState(next: State) {
 
 export function normalize(parsed: Partial<State>): State {
   const base = initial()
-  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {}, fischer: parsed.fischer ?? {}, calc: parsed.calc ?? {} } as State
+  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {}, fischer: parsed.fischer ?? {}, calc: parsed.calc ?? {}, aulas: parsed.aulas ?? {} } as State
 }
 
 export function subscribe(l: () => void) {
@@ -173,7 +180,7 @@ export function useStore<T>(selector: (s: State) => T): T {
 }
 
 export function emptyDaily(): DailyStats {
-  return { puzzles: 0, puzzlesOk: 0, games: 0, analyses: 0, endgames: 0, openings: 0, mistakes: 0, calc: 0 }
+  return { puzzles: 0, puzzlesOk: 0, games: 0, analyses: 0, endgames: 0, openings: 0, mistakes: 0, calc: 0, lessons: 0 }
 }
 
 export function bumpDaily(draft: State, key: keyof DailyStats, n = 1) {
@@ -187,7 +194,7 @@ export function bumpDaily(draft: State, key: keyof DailyStats, n = 1) {
 export function trainingStreak(s: State): number {
   const active = (k: string) => {
     const d = s.daily[k]
-    return !!d && d.puzzles + d.games + d.analyses + d.endgames + d.openings + d.mistakes + (d.calc ?? 0) > 0
+    return !!d && d.puzzles + d.games + d.analyses + d.endgames + d.openings + d.mistakes + (d.calc ?? 0) + (d.lessons ?? 0) > 0
   }
   let k = todayKey()
   if (!active(k)) k = addDays(k, -1)

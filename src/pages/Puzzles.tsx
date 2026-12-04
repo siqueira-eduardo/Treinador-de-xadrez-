@@ -4,7 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Board, type BoardMove } from '../components/Board'
 import { Chess, addDays, sideName, todayKey, tryMove, winPercent } from '../lib/chess'
 import { engine, lineToCp } from '../lib/engine'
-import { eloUpdate, loadPuzzles, pickPuzzle, type Puzzle } from '../lib/puzzles'
+import { loadPuzzles, pickPuzzle, type Puzzle } from '../lib/puzzles'
+import { recordPuzzle } from '../lib/puzzleRecord'
 import { bumpDaily, getState, nextDue, update, useStore, type ReviewCard } from '../lib/store'
 import { THEMES, TRAINING_THEMES, themeName } from '../data/themes'
 import { calcTip, explainMove, type Explanation } from '../lib/explain'
@@ -226,40 +227,7 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
         return
       }
       if (ex.kind !== 'puzzle') return
-      const p = ex.puzzle
-      const before = d.puzzle.rating
-      d.puzzle.rating = eloUpdate(before, p.rating, ok, d.puzzle.attempts)
-      setDelta(d.puzzle.rating - before)
-      d.puzzle.attempts += 1
-      if (ok) {
-        d.puzzle.solved += 1
-        d.puzzle.streak += 1
-        d.puzzle.bestStreak = Math.max(d.puzzle.bestStreak, d.puzzle.streak)
-      } else d.puzzle.streak = 0
-      for (const t of p.themes) {
-        const st = d.puzzle.themes[t] ?? { a: 0, s: 0 }
-        st.a += 1
-        if (ok) st.s += 1
-        d.puzzle.themes[t] = st
-      }
-      d.puzzle.history.unshift({ id: p.id, ok, date: todayKey(), pr: p.rating, r: d.puzzle.rating })
-      d.puzzle.history = d.puzzle.history.slice(0, 300)
-      d.puzzle.seen = [p.id, ...d.puzzle.seen.filter((x) => x !== p.id)].slice(0, 1500)
-      bumpDaily(d, 'puzzles')
-      if (ok) bumpDaily(d, 'puzzlesOk')
-      if (!ok && !d.review.some((c) => c.id === 'p:' + p.id)) {
-        d.review.push({
-          id: 'p:' + p.id,
-          kind: 'puzzle',
-          fen: p.fen,
-          moves: p.moves,
-          rating: p.rating,
-          themes: p.themes,
-          box: 0,
-          due: addDays(todayKey(), 1),
-          addedAt: new Date().toISOString(),
-        })
-      }
+      setDelta(recordPuzzle(d, ex.puzzle, ok))
     })
   }
 
@@ -350,7 +318,6 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
           if (!failedRef.current) {
             failedRef.current = true
             setFailedShown(true)
-      setFailedShown(true)
             record(false)
           }
           setWrongSq(mv.to)

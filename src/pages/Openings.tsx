@@ -1,14 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { Board, type BoardMove } from '../components/Board'
 import { MoveList } from '../components/MoveList'
+import { LineStepper, WhyBlock } from '../components/Explain'
 import { Chess, todayKey } from '../lib/chess'
 import { bumpDaily, nextDue, update, useStore } from '../lib/store'
 import { OPENINGS, OPENING_GROUPS, type OpeningLine } from '../data/openings'
-import { useTopOnMount } from '../lib/ui'
+import { OPENING_LESSONS, type OpeningLesson } from '../data/openingLessons'
+import { scrollToBoard, useTopOnMount } from '../lib/ui'
+import { useJudge } from '../lib/judge'
+import { useLineView } from '../lib/lineview'
 
-type Mode = 'estudar' | 'treinar'
+type Mode = 'aula' | 'treinar'
+
+const IDEA = 'rgba(91,160,255,0.85)'
+const ANSWER = 'rgba(129,182,76,0.9)'
 
 export default function Openings() {
   const progress = useStore((s) => s.openings)
@@ -31,7 +38,8 @@ export default function Openings() {
     if (!ids.length) return
     const [first, ...rest] = ids
     setQueue(rest)
-    setSel({ line: OPENINGS.find((l) => l.id === first)!, mode: 'treinar' })
+    // linha nova começa pela aula; linha conhecida, pelo treino
+    setSel({ line: OPENINGS.find((l) => l.id === first)!, mode: progress[first] ? 'treinar' : 'aula' })
   }
 
   if (sel) {
@@ -57,8 +65,8 @@ export default function Openings() {
         <div>
           <h1>Aberturas</h1>
           <p className="muted">
-            Um repertório pequeno e sólido. Até 1500, entender as <em>ideias</em> (centro, desenvolvimento, roque) vale mais que decorar
-            muitos lances. Estude a linha, depois treine até sair de memória.
+            Um repertório pequeno e sólido. Cada linha tem uma <strong>aula</strong>: você descobre os lances no tabuleiro, entende a ideia de cada um
+            e só depois treina de memória.
           </p>
         </div>
       </header>
@@ -109,10 +117,10 @@ export default function Openings() {
                     </span>
                   </div>
                   <div className="line-actions">
-                    <button className="btn ghost" onClick={() => setSel({ line: l, mode: 'estudar' })}>
-                      Estudar
+                    <button className={'btn ' + (p ? 'ghost' : 'primary')} onClick={() => setSel({ line: l, mode: 'aula' })}>
+                      Aula
                     </button>
-                    <button className="btn primary" onClick={() => setSel({ line: l, mode: 'treinar' })}>
+                    <button className={'btn ' + (p ? 'primary' : 'ghost')} onClick={() => setSel({ line: l, mode: 'treinar' })}>
                       Treinar
                     </button>
                   </div>
@@ -140,119 +148,36 @@ function previewMoves(moves: string[], n: number) {
   return out.join(' ') + (moves.length > n ? ' …' : '')
 }
 
-function LineTrainer({
-  line,
-  mode,
-  onMode,
-  onBack,
-  onNext,
-  nextLabel,
-}: {
-  line: OpeningLine
-  mode: Mode
-  onMode: (m: Mode) => void
-  onBack: () => void
-  onNext?: () => void
-  nextLabel?: string
-}) {
+/** "5.O-O" / "4...dxc6" */
+function moveLabel(moves: string[], ply: number) {
+  const n = Math.floor(ply / 2) + 1
+  return `${n}${ply % 2 === 0 ? '.' : '...'}${moves[ply]}`
+}
+
+type Built = { fens: string[]; moves: { from: string; to: string; uci: string }[] }
+
+function buildLine(line: OpeningLine): Built {
+  const g = new Chess()
+  const fens = [g.fen()]
+  const moves: Built['moves'] = []
+  for (const m of line.moves) {
+    const mv = g.move(m)
+    fens.push(g.fen())
+    moves.push({ from: mv.from, to: mv.to, uci: mv.from + mv.to + (mv.promotion ?? '') })
+  }
+  return { fens, moves }
+}
+
+function toArrows(list: string[] | undefined, color = IDEA) {
+  return (list ?? []).map((a) => ({ startSquare: a.slice(0, 2), endSquare: a.slice(2, 4), color }))
+}
+
+function LineTrainer(props: { line: OpeningLine; mode: Mode; onMode: (m: Mode) => void; onBack: () => void; onNext?: () => void; nextLabel?: string }) {
   useTopOnMount()
-  const fens = useMemo(() => {
-    const g = new Chess()
-    const out = [g.fen()]
-    const moves: { from: string; to: string }[] = []
-    for (const m of line.moves) {
-      const mv = g.move(m)
-      out.push(g.fen())
-      moves.push({ from: mv.from, to: mv.to })
-    }
-    return { fens: out, moves }
-  }, [line])
-  const orientation = line.side === 'w' ? 'white' : 'black'
-  const [ply, setPly] = useState(0) // número de meio-lances já jogados
-  const [note, setNote] = useState<string>('')
-  const [fails, setFails] = useState(0)
-  const [wrong, setWrong] = useState<string | null>(null)
-  const [showAnswer, setShowAnswer] = useState(false)
-  const finished = mode === 'treinar' && ply >= line.moves.length
-  const timers = useRef<number[]>([])
-  const savedRef = useRef(false)
-
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
-
-  // No modo treino, o app joga os lances do adversário automaticamente
-  useEffect(() => {
-    if (mode !== 'treinar' || finished) return
-    if (ply >= line.moves.length) return
-    const sideToMove = ply % 2 === 0 ? 'w' : 'b'
-    if (sideToMove !== line.side) {
-      const t = window.setTimeout(() => setPly((p) => p + 1), 450)
-      timers.current.push(t)
-    }
-  }, [ply, mode, line, finished])
-
-  useEffect(() => {
-    if (finished) {
-      if (!savedRef.current) {
-        savedRef.current = true
-        update((d) => {
-          const p = d.openings[line.id] ?? { box: 0, due: todayKey(), reps: 0, fails: 0 }
-          p.reps += 1
-          p.fails += fails
-          p.lastOk = fails === 0
-          p.box = fails === 0 ? p.box + 1 : Math.max(0, p.box - 1)
-          p.due = fails === 0 ? nextDue(p.box) : nextDue(1)
-          d.openings[line.id] = p
-          bumpDaily(d, 'openings')
-        })
-      }
-    }
-  }, [line, fails, finished])
-
-  function onMove(m: BoardMove): boolean {
-    if (mode !== 'treinar' || finished) return false
-    const expected = fens.moves[ply]
-    const test = new Chess(fens.fens[ply])
-    let mv
-    try {
-      mv = test.move({ from: m.from, to: m.to, promotion: m.promotion })
-    } catch {
-      return false
-    }
-    if (mv.san === line.moves[ply] || (mv.from === expected.from && mv.to === expected.to)) {
-      setWrong(null)
-      setShowAnswer(false)
-      setNote(line.notes[ply] ?? '')
-      setPly(ply + 1)
-      return true
-    }
-    setFails((f) => f + 1)
-    setWrong(m.to)
-    setShowAnswer(true)
-    setNote(`Não é o lance do repertório. O correto é ${line.moves[ply]} — veja a seta e tente de novo.`)
-    timers.current.push(window.setTimeout(() => setWrong(null), 700))
-    return false
-  }
-
-  function restart() {
-    timers.current.forEach(clearTimeout)
-    savedRef.current = false
-    setPly(0)
-    setFails(0)
-    setNote('')
-    setWrong(null)
-    setShowAnswer(false)
-  }
-
-  const fen = fens.fens[ply]
-  const lastMove: [string, string] | null = ply > 0 ? [fens.moves[ply - 1].from, fens.moves[ply - 1].to] : null
-  const arrows =
-    showAnswer && ply < line.moves.length
-      ? [{ startSquare: fens.moves[ply].from, endSquare: fens.moves[ply].to, color: 'rgba(129,182,76,0.9)' }]
-      : []
-  const highlights = wrong ? { [wrong]: { background: 'rgba(224, 93, 68, 0.7)' } } : undefined
-  const studyNote = mode === 'estudar' && ply > 0 ? line.notes[ply - 1] : ''
-  const myTurn = mode === 'treinar' && !finished && ply < line.moves.length && (ply % 2 === 0 ? 'w' : 'b') === line.side
-
+  const { line, mode, onMode, onBack } = props
+  const lesson = OPENING_LESSONS[line.id]
+  const notes = useMemo(() => ({ ...line.notes, ...(lesson?.notes ?? {}) }), [line, lesson])
+  const built = useMemo(() => buildLine(line), [line])
   return (
     <div className="page">
       <header className="page-head">
@@ -265,71 +190,453 @@ function LineTrainer({
         </div>
       </header>
       <div className="tabs">
-        <button className={'tab' + (mode === 'estudar' ? ' on' : '')} onClick={() => onMode('estudar')}>
-          Estudar
+        <button className={'tab' + (mode === 'aula' ? ' on' : '')} onClick={() => onMode('aula')}>
+          Aula
         </button>
         <button className={'tab' + (mode === 'treinar' ? ' on' : '')} onClick={() => onMode('treinar')}>
-          Treinar
+          Treinar de memória
         </button>
       </div>
-      <div className="train-layout">
-        <div className="board-col">
-          <Board fen={fen} orientation={orientation} movable={myTurn ? line.side : false} onMove={onMove} lastMove={lastMove} arrows={arrows} highlights={highlights} id="opening" />
-          {mode === 'estudar' && (
+      {mode === 'aula' ? (
+        <LessonMode line={line} lesson={lesson} notes={notes} built={built} onTrain={() => onMode('treinar')} />
+      ) : (
+        <TrainMode {...props} notes={notes} built={built} lesson={lesson} />
+      )}
+    </div>
+  )
+}
+
+/* ───────────── Aula guiada ───────────── */
+
+type Feedback = { kind: 'ok' | 'shown' | 'wrong'; text: string } | null
+
+function LessonMode({ line, lesson, notes, built, onTrain }: { line: OpeningLine; lesson?: OpeningLesson; notes: Record<number, string>; built: Built; onTrain: () => void }) {
+  const [stage, setStage] = useState<'intro' | 'moves' | 'end'>('intro')
+  const [ply, setPly] = useState(0)
+  const [feedback, setFeedback] = useState<Feedback>(null)
+  const [hint, setHint] = useState(0) // 0 nada, 1 texto, 2 peça destacada
+  const [wrongs, setWrongs] = useState(0) // erros neste lance
+  const [wrongSq, setWrongSq] = useState<string | null>(null)
+  const [score, setScore] = useState({ alone: 0, asked: 0 })
+  const [shownFen, setShownFen] = useState<string | null>(null)
+  const { why, judge, clear } = useJudge('aula')
+  const lines = useLineView()
+  const timers = useRef<number[]>([])
+  const counted = useRef(false)
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
+  const total = line.moves.length
+  const mine = (p: number) => (p % 2 === 0 ? 'w' : 'b') === line.side
+  const asking = stage === 'moves' && ply < total && mine(ply) && !feedbackDone(feedback)
+  const sideName = line.side === 'w' ? 'brancas' : 'pretas'
+  const oppName = line.side === 'w' ? 'pretas' : 'brancas'
+
+  function feedbackDone(f: Feedback) {
+    return f?.kind === 'ok' || f?.kind === 'shown'
+  }
+
+  function resetAsk() {
+    setFeedback(null)
+    setHint(0)
+    setWrongs(0)
+    setWrongSq(null)
+    clear()
+    lines.close()
+  }
+
+  function advance() {
+    // joga o próximo lance (do adversário) ou segue para a próxima pergunta
+    resetAsk()
+    if (ply >= total) {
+      setStage('end')
+      if (!counted.current) {
+        counted.current = true
+        update((d) => bumpDaily(d, 'openings'))
+      }
+      return
+    }
+    if (!mine(ply)) setPly(ply + 1)
+    scrollToBoard()
+  }
+
+  function onMove(m: BoardMove): boolean {
+    if (!asking) return false
+    const fen = built.fens[ply]
+    const expected = built.moves[ply]
+    const test = new Chess(fen)
+    let mv
+    try {
+      mv = test.move({ from: m.from, to: m.to, promotion: m.promotion })
+    } catch {
+      return false
+    }
+    if (mv.san === line.moves[ply] || (mv.from === expected.from && mv.to === expected.to)) {
+      clear()
+      lines.close()
+      setPly(ply + 1)
+      setFeedback({ kind: 'ok', text: wrongs || hint ? 'Isso! Agora você sabe por quê:' : 'Isso! Você achou sozinho.' })
+      setScore((s) => ({ alone: s.alone + (wrongs || hint ? 0 : 1), asked: s.asked + 1 }))
+      setWrongSq(null)
+      return true
+    }
+    // errado: mostra o lance, explica e volta
+    const n = wrongs + 1
+    setWrongs(n)
+    setWrongSq(m.to)
+    setShownFen(test.fen())
+    setFeedback({ kind: 'wrong', text: n >= 2 ? `Não é ${mv.san}. A seta verde mostra o lance certo.` : `${mv.san} não é o lance desta aula. Tente de novo.` })
+    if (hint < 1) setHint(1)
+    judge(fen, mv.from + mv.to + (mv.promotion ?? ''), expected.uci)
+    timers.current.push(
+      window.setTimeout(() => {
+        setShownFen(null)
+        setWrongSq(null)
+      }, 900),
+    )
+    return true
+  }
+
+  function showMove() {
+    clear()
+    lines.close()
+    setPly(ply + 1)
+    setFeedback({ kind: 'shown', text: 'O lance é este:' })
+    setScore((s) => ({ ...s, asked: s.asked + 1 }))
+  }
+
+  function back() {
+    resetAsk()
+    setStage('moves')
+    setPly((p) => Math.max(0, p - 1))
+  }
+
+  function restart() {
+    resetAsk()
+    setStage('intro')
+    setPly(0)
+    setScore({ alone: 0, asked: 0 })
+  }
+
+  const fen = lines.board?.fen ?? shownFen ?? built.fens[ply]
+  const lastMove: [string, string] | null = lines.board ? lines.board.lastMove : ply > 0 ? [built.moves[ply - 1].from, built.moves[ply - 1].to] : null
+  let arrows: ReturnType<typeof toArrows> = []
+  if (!lines.board) {
+    if (asking) arrows = wrongs >= 2 ? [{ startSquare: built.moves[ply].from, endSquare: built.moves[ply].to, color: ANSWER }] : []
+    else arrows = toArrows(lesson?.arrows?.[ply - 1])
+  }
+  const highlights: Record<string, CSSProperties> = {}
+  if (wrongSq) highlights[wrongSq] = { background: 'rgba(224, 93, 68, 0.7)' }
+  if (asking && hint >= 2) highlights[built.moves[ply].from] = { boxShadow: 'inset 0 0 0 4px rgba(91,160,255,0.95)' }
+
+  const lastNote = ply > 0 ? notes[ply - 1] : ''
+  const hintText = lesson?.hints?.[ply] ?? 'Pense no princípio: centro, desenvolvimento, rei seguro.'
+  const nextIsMine = ply < total && mine(ply)
+
+  return (
+    <div className="train-layout">
+      <div className="board-col">
+        <Board fen={fen} orientation={line.side === 'w' ? 'white' : 'black'} movable={asking && !lines.board ? line.side : false} onMove={onMove} lastMove={lastMove} arrows={arrows} highlights={highlights} id="opening" />
+        {lines.view ? (
+          <LineStepper view={lines.view} setIdx={lines.setIdx} onClose={lines.close} />
+        ) : (
+          stage === 'moves' && (
             <div className="nav-btns">
-              <button className="btn ghost" onClick={() => setPly(0)} aria-label="Início">
+              <button className="btn ghost" onClick={restart} aria-label="Recomeçar a aula">
                 <Icon name="inicio" />
               </button>
-              <button className="btn ghost" onClick={() => setPly((p) => Math.max(0, p - 1))} aria-label="Anterior">
+              <button className="btn ghost" onClick={back} disabled={ply === 0} aria-label="Voltar um lance">
                 <Icon name="anterior" />
               </button>
-              <button className="btn primary" onClick={() => setPly((p) => Math.min(line.moves.length, p + 1))} aria-label="Próximo lance">
-                <Icon name="proximo" />
-              </button>
-              <button className="btn ghost" onClick={() => setPly(line.moves.length)} aria-label="Fim">
-                <Icon name="fim" />
-              </button>
             </div>
+          )
+        )}
+      </div>
+      <div className="side-col">
+        <div className="card status-card aula-card">
+          {stage === 'intro' && (
+            <>
+              <div className="label">Aula · {total} lances</div>
+              <h2 className="lesson-goal">{lesson?.goal ?? line.summary}</h2>
+              {lesson && (
+                <>
+                  <h3 className="lesson-sub">As ideias principais</h3>
+                  <ul className="idea-list">
+                    {lesson.ideas.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <p className="muted small">
+                Nos lances das {sideName}, <strong>você</strong> tenta achar o lance no tabuleiro. Errou? Eu explico por que não funciona. Os lances das{' '}
+                {oppName} eu jogo e explico.
+              </p>
+              <button
+                className="btn primary big"
+                onClick={() => {
+                  setStage('moves')
+                  scrollToBoard()
+                }}
+              >
+                Começar a aula
+              </button>
+            </>
           )}
-        </div>
-        <div className="side-col">
-          <div className="card status-card">
-            {mode === 'estudar' ? (
-              <>
-                <div className="label">Ideia do lance</div>
-                <p className="status-msg">{ply === 0 ? 'Avance lance a lance com o botão verde para ver as ideias.' : studyNote || '—'}</p>
-                {ply >= line.moves.length && (
-                  <button className="btn primary" onClick={() => onMode('treinar')}>
-                    Treinar esta linha
-                  </button>
-                )}
-              </>
-            ) : finished ? (
-              <>
-                <div className={'result ' + (fails === 0 ? 'ok' : 'bad')}>{fails === 0 ? '✓ Linha perfeita!' : `Linha concluída com ${fails} erro(s)`}</div>
-                <p className="muted">{fails === 0 ? 'Ela volta para revisão em alguns dias.' : 'Ela volta para revisão amanhã.'}</p>
-                <div className="actions">
-                  {onNext && (
-                    <button className="btn primary" onClick={onNext}>
-                      {nextLabel}
-                    </button>
+
+          {stage === 'moves' && (
+            <>
+              <div className="lesson-progress" aria-label={`Lance ${ply} de ${total}`}>
+                <span style={{ width: `${(ply / total) * 100}%` }} />
+              </div>
+              {feedback?.kind === 'ok' && <div className="result ok">✓ {feedback.text}</div>}
+              {feedback?.kind === 'shown' && <div className="result">{feedback.text}</div>}
+              {ply > 0 && (feedback?.kind !== 'wrong' || !asking) && (
+                <div className="move-note">
+                  <span className={'mn-move ' + (mine(ply - 1) ? 'me' : 'opp')}>{moveLabel(line.moves, ply - 1)}</span>
+                  <p>{lastNote || 'Lance natural, seguindo os princípios.'}</p>
+                </div>
+              )}
+              {asking ? (
+                <div className="ask">
+                  {feedback?.kind === 'wrong' ? (
+                    <div className="result bad">{feedback.text}</div>
+                  ) : (
+                    <p className="status-msg">
+                      <strong>Sua vez:</strong> qual é o {Math.floor(ply / 2) + 1}º lance das {sideName}?
+                    </p>
                   )}
-                  <button className="btn ghost" onClick={restart}>
-                    Repetir
+                  {hint >= 1 && <p className="hint-text">💡 {hintText}</p>}
+                  <WhyBlock why={why} onShowLine={lines.open} />
+                  <div className="actions">
+                    {hint < 2 && (
+                      <button className="btn ghost" onClick={() => setHint(hint + 1)}>
+                        {hint === 0 ? 'Dica' : 'Mostrar a peça'}
+                      </button>
+                    )}
+                    <button className="btn ghost" onClick={showMove}>
+                      Mostrar o lance
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="actions">
+                  <button className="btn primary" onClick={advance}>
+                    {ply >= total ? 'Ver o resumo' : nextIsMine ? 'Continuar' : `Ver o lance das ${oppName}`}
                   </button>
                 </div>
-              </>
-            ) : (
-              <>
-                <p className="status-msg">{myTurn ? 'Sua vez: jogue o lance do repertório.' : 'Lance do adversário…'}</p>
-                {note && <p className="note">{note}</p>}
-                <p className="muted small">Erros nesta tentativa: {fails}</p>
-              </>
-            )}
-          </div>
+              )}
+            </>
+          )}
+
+          {stage === 'end' && (
+            <>
+              <div className="result ok">Aula concluída!</div>
+              <p className="muted">
+                Você achou sozinho <strong>{score.alone}</strong> de {score.asked} lances.
+              </p>
+              {lesson && (
+                <>
+                  <h3 className="lesson-sub">Depois da abertura: o plano</h3>
+                  <ul className="idea-list">
+                    {lesson.plan.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                  <h3 className="lesson-sub">Erros comuns</h3>
+                  <ul className="idea-list warn">
+                    {lesson.mistakes.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <div className="actions">
+                <button className="btn primary" onClick={onTrain}>
+                  Treinar de memória
+                </button>
+                <button className="btn ghost" onClick={restart}>
+                  Rever a aula
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+        {stage !== 'intro' && (
           <div className="card">
-            <MoveList sans={line.moves.slice(0, ply)} current={ply - 1} onSelect={mode === 'estudar' ? (i) => setPly(i + 1) : undefined} />
+            <MoveList sans={line.moves.slice(0, ply)} current={ply - 1} />
           </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ───────────── Treino de memória ───────────── */
+
+type Miss = { ply: number; played: string }
+
+function TrainMode({
+  line,
+  notes,
+  built,
+  lesson,
+  onMode,
+  onNext,
+  nextLabel,
+}: {
+  line: OpeningLine
+  notes: Record<number, string>
+  built: Built
+  lesson?: OpeningLesson
+  onMode: (m: Mode) => void
+  onNext?: () => void
+  nextLabel?: string
+}) {
+  const [ply, setPly] = useState(0)
+  const [misses, setMisses] = useState<Miss[]>([])
+  const [wrong, setWrong] = useState<string | null>(null)
+  const [showAnswer, setShowAnswer] = useState(false)
+  const [lastOk, setLastOk] = useState<number | null>(null)
+  const { why, judge, clear } = useJudge('treino')
+  const lines = useLineView()
+  const finished = ply >= line.moves.length
+  const timers = useRef<number[]>([])
+  const savedRef = useRef(false)
+  const fails = misses.length
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
+  // o app joga os lances do adversário automaticamente
+  useEffect(() => {
+    if (finished) return
+    const sideToMove = ply % 2 === 0 ? 'w' : 'b'
+    if (sideToMove !== line.side) {
+      const t = window.setTimeout(() => setPly((p) => p + 1), 450)
+      timers.current.push(t)
+    }
+  }, [ply, line, finished])
+
+  useEffect(() => {
+    if (!finished || savedRef.current) return
+    savedRef.current = true
+    update((d) => {
+      const p = d.openings[line.id] ?? { box: 0, due: todayKey(), reps: 0, fails: 0 }
+      p.reps += 1
+      p.fails += fails
+      p.lastOk = fails === 0
+      p.box = fails === 0 ? p.box + 1 : Math.max(0, p.box - 1)
+      p.due = fails === 0 ? nextDue(p.box) : nextDue(1)
+      d.openings[line.id] = p
+      bumpDaily(d, 'openings')
+    })
+  }, [line, fails, finished])
+
+  function onMove(m: BoardMove): boolean {
+    if (finished || lines.view) return false
+    const expected = built.moves[ply]
+    const test = new Chess(built.fens[ply])
+    let mv
+    try {
+      mv = test.move({ from: m.from, to: m.to, promotion: m.promotion })
+    } catch {
+      return false
+    }
+    if (mv.san === line.moves[ply] || (mv.from === expected.from && mv.to === expected.to)) {
+      setWrong(null)
+      setShowAnswer(false)
+      clear()
+      setLastOk(ply)
+      setPly(ply + 1)
+      return true
+    }
+    if (!misses.some((x) => x.ply === ply)) setMisses((ms) => [...ms, { ply, played: mv.san }])
+    setWrong(m.to)
+    setShowAnswer(true)
+    setLastOk(null)
+    judge(built.fens[ply], mv.from + mv.to + (mv.promotion ?? ''), expected.uci)
+    timers.current.push(window.setTimeout(() => setWrong(null), 700))
+    return false
+  }
+
+  function restart() {
+    timers.current.forEach(clearTimeout)
+    savedRef.current = false
+    clear()
+    lines.close()
+    setPly(0)
+    setMisses([])
+    setWrong(null)
+    setShowAnswer(false)
+    setLastOk(null)
+  }
+
+  const fen = lines.board?.fen ?? built.fens[ply]
+  const lastMove: [string, string] | null = lines.board ? lines.board.lastMove : ply > 0 ? [built.moves[ply - 1].from, built.moves[ply - 1].to] : null
+  const arrows = !lines.board && showAnswer && ply < line.moves.length ? [{ startSquare: built.moves[ply].from, endSquare: built.moves[ply].to, color: ANSWER }] : []
+  const highlights = wrong ? { [wrong]: { background: 'rgba(224, 93, 68, 0.7)' } } : undefined
+  const myTurn = !finished && ply < line.moves.length && (ply % 2 === 0 ? 'w' : 'b') === line.side
+  const miss = misses.find((x) => x.ply === ply)
+
+  return (
+    <div className="train-layout">
+      <div className="board-col">
+        <Board fen={fen} orientation={line.side === 'w' ? 'white' : 'black'} movable={myTurn && !lines.board ? line.side : false} onMove={onMove} lastMove={lastMove} arrows={arrows} highlights={highlights} id="opening" />
+        {lines.view && <LineStepper view={lines.view} setIdx={lines.setIdx} onClose={lines.close} />}
+      </div>
+      <div className="side-col">
+        <div className="card status-card">
+          {finished ? (
+            <>
+              <div className={'result ' + (fails === 0 ? 'ok' : 'bad')}>{fails === 0 ? '✓ Linha perfeita!' : fails === 1 ? '1 lance para revisar' : `${fails} lances para revisar`}</div>
+              <p className="muted">{fails === 0 ? 'Ela volta para revisão em alguns dias.' : 'Ela volta amanhã. Leia por que cada lance é assim — entender fixa mais que repetir.'}</p>
+              {fails > 0 && (
+                <ul className="miss-list">
+                  {misses.map((x) => (
+                    <li key={x.ply}>
+                      <div className="miss-head">
+                        <strong>{moveLabel(line.moves, x.ply)}</strong>
+                        <span className="muted small">você jogou {x.played}</span>
+                      </div>
+                      <p>{notes[x.ply] ?? lesson?.hints?.[x.ply] ?? ''}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="actions">
+                {onNext && (
+                  <button className="btn primary" onClick={onNext}>
+                    {nextLabel}
+                  </button>
+                )}
+                {fails > 0 && (
+                  <button className={'btn ' + (onNext ? 'ghost' : 'primary')} onClick={() => onMode('aula')}>
+                    Rever a aula
+                  </button>
+                )}
+                <button className="btn ghost" onClick={restart}>
+                  Repetir
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="status-msg">{myTurn ? 'Sua vez: jogue o lance do repertório.' : 'Lance do adversário…'}</p>
+              {lastOk !== null && !miss && <p className="note ok-note">✓ {moveLabel(line.moves, lastOk)} — {notes[lastOk] ?? 'certo!'}</p>}
+              {miss && myTurn && (
+                <div className="ask">
+                  <div className="result bad">
+                    O lance certo é {moveLabel(line.moves, ply)} (seta verde).
+                  </div>
+                  {notes[ply] && <p className="hint-text">Por quê: {notes[ply]}</p>}
+                  <WhyBlock why={why} onShowLine={lines.open} />
+                </div>
+              )}
+              <p className="muted small">Lances para revisar: {fails}</p>
+            </>
+          )}
+        </div>
+        <div className="card">
+          <MoveList sans={line.moves.slice(0, ply)} current={ply - 1} />
         </div>
       </div>
     </div>

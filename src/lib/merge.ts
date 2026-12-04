@@ -76,6 +76,12 @@ export function mergeStates(localIn: State, remoteIn: State): State {
     calc[k] = o ? { ok: Math.max(o.ok, v.ok), total: Math.max(o.total, v.total), streak: v.streak, best: Math.max(o.best, v.best) } : v
   }
 
+  const aulas = { ...(older.aulas ?? {}) }
+  for (const [k, v] of Object.entries(newer.aulas ?? {})) {
+    const o = aulas[k]
+    aulas[k] = o ? { done: o.done || v.done, best: Math.max(o.best, v.best), total: Math.max(o.total, v.total), date: o.date > v.date ? o.date : v.date } : v
+  }
+
   const ratingMap = new Map<string, { date: string; rating: number }>()
   for (const r of [...older.ratingLog, ...newer.ratingLog]) ratingMap.set(r.date, r)
   const ratingLog = [...ratingMap.values()].sort((x, y) => x.date.localeCompare(y.date))
@@ -99,6 +105,7 @@ export function mergeStates(localIn: State, remoteIn: State): State {
     removed,
     fischer,
     calc,
+    aulas,
   }
 }
 

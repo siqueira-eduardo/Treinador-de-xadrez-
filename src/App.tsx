@@ -18,6 +18,7 @@ const PAGES = {
   Fischer: () => import('./pages/Fischer'),
   Calc: () => import('./pages/Calc'),
   Conta: () => import('./pages/Conta'),
+  Lessons: () => import('./pages/Lessons'),
 }
 
 // Se o site foi atualizado com o app aberto, a tela antiga pode não existir mais: recarrega uma vez.
@@ -45,6 +46,7 @@ const Settings = lazyPage(PAGES.Settings)
 const Fischer = lazyPage(PAGES.Fischer)
 const Calc = lazyPage(PAGES.Calc)
 const Conta = lazyPage(PAGES.Conta)
+const Lessons = lazyPage(PAGES.Lessons)
 
 function usePreloadPages() {
   useEffect(() => {
@@ -76,11 +78,12 @@ type NavEntry = { to: string; label: string; icon: IconName; end?: boolean }
 
 const MAIN: NavEntry[] = [
   { to: '/', label: 'Painel', icon: 'painel', end: true },
+  { to: '/aulas', label: 'Aulas', icon: 'aulas' },
   { to: '/taticas', label: 'Táticas', icon: 'taticas' },
   { to: '/jogar', label: 'Jogar', icon: 'jogar' },
-  { to: '/analise', label: 'Análise', icon: 'analise' },
 ]
 const MORE: NavEntry[] = [
+  { to: '/analise', label: 'Análise', icon: 'analise' },
   { to: '/calculo', label: 'Cálculo', icon: 'calculo' },
   { to: '/aberturas', label: 'Aberturas', icon: 'aberturas' },
   { to: '/finais', label: 'Finais', icon: 'finais' },
@@ -168,6 +171,8 @@ function Shell({ goal }: { goal: number }) {
         <Suspense fallback={<div className="page page-loading" aria-busy="true" />}>
           <Routes>
             <Route path="/" element={<Dashboard />} />
+            <Route path="/aulas" element={<Lessons />} />
+            <Route path="/aulas/:id" element={<Lessons />} />
             <Route path="/taticas" element={<Puzzles />} />
             <Route path="/jogar" element={<Play />} />
             <Route path="/analise" element={<Analysis />} />

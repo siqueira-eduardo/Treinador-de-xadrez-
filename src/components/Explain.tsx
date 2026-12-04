@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Icon } from './Icon'
 import type { LineView } from '../lib/lineview'
 import type { Explanation, PlayLine } from '../lib/explain'
+import type { WhyState } from '../lib/judge'
 
 /** Barra embaixo do tabuleiro para andar pela linha. */
 export function LineStepper({ view, setIdx, onClose }: { view: LineView; setIdx: (i: number) => void; onClose: () => void }) {
@@ -121,5 +122,47 @@ export function CalcTip({ tip }: { tip: string }) {
         </Link>
       </div>
     </div>
+  )
+}
+
+const FINE_OPENING = 'também é jogável: o motor avalia quase igual. Mas não é o plano desta aula — guarde o lance do repertório.'
+
+/** "Por que não esse lance?" (resultado de useJudge). */
+export function WhyBlock({
+  why,
+  onShowLine,
+  fineText = FINE_OPENING,
+}: {
+  why: WhyState
+  onShowLine: (line: PlayLine, title: string, idx?: number) => void
+  /** texto quando o lance é quase tão bom quanto o esperado */
+  fineText?: string
+}) {
+  if (!why) return null
+  if (!why.j)
+    return (
+      <div className="ex-block neutral">
+        <p className="muted small ex-loading">{why.failed ? 'Não foi possível analisar este lance.' : `Analisando ${why.san}…`}</p>
+      </div>
+    )
+  if (why.j.fine)
+    return (
+      <p className="why-fine">
+        <strong>{why.san}</strong> {fineText}
+      </p>
+    )
+  // não entrega material, mas deixa a chance passar
+  const missed = why.j.ex.net >= 0 && why.j.ex.cp > -9000 && why.j.loss >= 150 ? Math.max(1, Math.round(why.j.loss / 100)) : 0
+  return (
+    <>
+      {missed > 0 && (
+        <p className="why-fine why-miss">
+          <strong>{why.san}</strong> não entrega nada, mas deixa a chance passar: pelo motor, o lance certo vale cerca de {missed}{' '}
+          {missed === 1 ? 'peão' : 'peões'} a mais.
+        </p>
+      )}
+      <ExplainBlock label="Por que não" ex={why.j.ex} tone="bad" onShowLine={onShowLine} />
+      {why.j.tip && <CalcTip tip={why.j.tip} />}
+    </>
   )
 }
