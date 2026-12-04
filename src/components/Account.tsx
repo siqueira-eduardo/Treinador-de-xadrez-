@@ -1,105 +1,7 @@
 import { Icon } from './Icon'
 import { useEffect, useState, type FormEvent } from 'react'
-import { changePassword, finishRecovery, sendPasswordReset, setNotice, signIn, signOutAndClear, signUp, syncNow, useSync } from '../lib/sync'
-
-type Mode = 'login' | 'signup' | 'reset'
-
-/** Formulário de entrar / criar conta / recuperar senha. */
-export function AuthForm({ initial = 'login' }: { initial?: Mode }) {
-  const [mode, setMode] = useState<Mode>(initial)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [show, setShow] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [done, setDone] = useState('')
-
-  function switchTo(m: Mode) {
-    setMode(m)
-    setError('')
-    setDone('')
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setError('')
-    setDone('')
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Digite um e-mail válido.')
-    if (mode !== 'reset' && password.length < 6) return setError('A senha precisa ter pelo menos 6 caracteres.')
-    setBusy(true)
-    try {
-      if (mode === 'login') {
-        const err = await signIn(email, password)
-        if (err) setError(err)
-        else setNotice('Conectado! Seu progresso agora é salvo na nuvem.')
-      } else if (mode === 'signup') {
-        const r = await signUp(email, password)
-        if (r.error) setError(r.error)
-        else if (r.needsConfirm) setDone(`Conta criada! Enviamos um link de confirmação para ${email.trim()}. Abra o e-mail (veja também o spam) e toque no link para entrar.`)
-        else setNotice('Conta criada! Seu progresso agora é salvo na nuvem.')
-      } else {
-        const err = await sendPasswordReset(email)
-        if (err) setError(err)
-        else setDone(`Se existir uma conta com ${email.trim()}, enviamos um link para criar uma nova senha.`)
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <form className="auth-form" onSubmit={submit} noValidate>
-      {mode !== 'reset' && (
-        <div className="seg">
-          <button type="button" className={'seg-btn' + (mode === 'login' ? ' on' : '')} onClick={() => switchTo('login')}>
-            Entrar
-          </button>
-          <button type="button" className={'seg-btn' + (mode === 'signup' ? ' on' : '')} onClick={() => switchTo('signup')}>
-            Criar conta
-          </button>
-        </div>
-      )}
-      {mode === 'reset' && <p className="muted small">Digite seu e-mail para receber um link de nova senha.</p>}
-      <label className="field">
-        <span>E-mail</span>
-        <input type="email" autoComplete="email" inputMode="email" autoCapitalize="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@exemplo.com" />
-      </label>
-      {mode !== 'reset' && (
-        <label className="field">
-          <span>Senha {mode === 'signup' && <em className="muted">(mínimo 6 caracteres)</em>}</span>
-          <div className="pw-row">
-            <input
-              type={show ? 'text' : 'password'}
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <button type="button" className="btn ghost pw-toggle" onClick={() => setShow(!show)} aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>
-              {show ? 'Esconder' : 'Mostrar'}
-            </button>
-          </div>
-        </label>
-      )}
-      {error && <p className="form-error">{error}</p>}
-      {done && <p className="success-msg">{done}</p>}
-      <div className="actions">
-        <button className="btn primary" type="submit" disabled={busy}>
-          {busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : mode === 'signup' ? 'Criar conta' : 'Enviar link'}
-        </button>
-        {mode === 'login' && (
-          <button type="button" className="link-btn" onClick={() => switchTo('reset')}>
-            Esqueci minha senha
-          </button>
-        )}
-        {mode === 'reset' && (
-          <button type="button" className="link-btn" onClick={() => switchTo('login')}>
-            ← Voltar para entrar
-          </button>
-        )}
-      </div>
-    </form>
-  )
-}
+import { Link } from 'react-router-dom'
+import { changePassword, finishRecovery, setNotice, signOutAndClear, syncNow, useSync } from '../lib/sync'
 
 function ago(ts: number | null, now: number) {
   if (!ts) return ''
@@ -111,8 +13,37 @@ function ago(ts: number | null, now: number) {
   return `às ${new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
 }
 
-/** Cartão "Conta" da tela de Ajustes. */
-export function AccountCard() {
+/** Resumo da conta na tela de Ajustes (a conta em si fica na tela /conta). */
+export function AccountSummary() {
+  const sync = useSync()
+  return (
+    <section className="card account-summary">
+      <div className="acc-sum-row">
+        <span className={'acc-avatar' + (sync.userId ? ' on' : '')} aria-hidden>
+          {sync.userId && sync.email ? sync.email[0].toUpperCase() : <Icon name="nuvem" size={22} />}
+        </span>
+        <div className="acc-sum-text">
+          <h2>Conta e nuvem</h2>
+          {!sync.ready ? (
+            <span className="muted small">Carregando…</span>
+          ) : sync.userId ? (
+            <span className="small">
+              Conectado como <strong>{sync.email}</strong>
+            </span>
+          ) : (
+            <span className="muted small">Sem conta, o progresso fica só neste aparelho.</span>
+          )}
+        </div>
+      </div>
+      <Link className={'btn ' + (sync.userId ? 'ghost' : 'primary')} to="/conta">
+        {sync.userId ? 'Gerenciar conta' : 'Entrar ou criar conta'}
+      </Link>
+    </section>
+  )
+}
+
+/** Conta conectada: status da sincronização, trocar senha e sair. */
+export function AccountManage() {
   const sync = useSync()
   const [now, setNow] = useState(() => Date.now())
   const [pwOpen, setPwOpen] = useState(false)
@@ -135,16 +66,15 @@ export function AccountCard() {
   }
 
   return (
-    <section className="card account-card">
-      <h2>Conta e nuvem</h2>
-      {!sync.ready ? (
-        <p className="muted">Carregando…</p>
-      ) : sync.userId ? (
-        <>
-          <p>
-            Conectado como <strong>{sync.email}</strong>
-          </p>
-          <p className={'sync-line ' + sync.status}>
+    <>
+      <section className="card account-hero">
+        <span className="acc-avatar big on" aria-hidden>
+          {sync.email ? sync.email[0].toUpperCase() : '?'}
+        </span>
+        <div className="acc-hero-text">
+          <span className="muted small">Conectado como</span>
+          <strong className="acc-email">{sync.email}</strong>
+          <span className={'sync-line ' + sync.status}>
             {sync.status === 'syncing'
               ? 'Sincronizando…'
               : sync.status === 'error'
@@ -152,30 +82,35 @@ export function AccountCard() {
                 : sync.lastSync
                   ? `Progresso salvo na nuvem ${ago(sync.lastSync, now)}`
                   : 'Sincronização ativa'}
-          </p>
-          <p className="muted small">Entre com a mesma conta em outro aparelho (celular, computador) para continuar de onde parou.</p>
-          <div className="actions">
-            <button className="btn primary" disabled={sync.status === 'syncing'} onClick={() => void syncNow()}>
-              Sincronizar agora
-            </button>
-            <button className="btn ghost" onClick={() => setPwOpen(!pwOpen)}>
-              Trocar senha
-            </button>
-            <button className="btn danger" disabled={busy} onClick={() => void logout()}>
-              {busy ? 'Saindo…' : 'Sair'}
-            </button>
-          </div>
-          {pwOpen && <NewPasswordForm onDone={() => setPwOpen(false)} />}
-        </>
-      ) : (
-        <>
-          <p className="muted">
-            Sem conta, o progresso fica só neste navegador. Crie uma conta grátis para salvar na nuvem e usar no celular e no computador.
-          </p>
-          <AuthForm />
-        </>
-      )}
-    </section>
+          </span>
+        </div>
+      </section>
+      <section className="card">
+        <h2>Usar em outro aparelho</h2>
+        <p className="muted">
+          No celular ou no computador, abra o treinador e toque em <strong>Entrar na minha conta</strong> com este mesmo e-mail. Tudo o que você
+          treinar fica salvo sozinho.
+        </p>
+        <div className="actions">
+          <button className="btn primary" disabled={sync.status === 'syncing'} onClick={() => void syncNow()}>
+            Sincronizar agora
+          </button>
+          <button className="btn ghost" onClick={() => setPwOpen(!pwOpen)} aria-expanded={pwOpen}>
+            Trocar senha
+          </button>
+        </div>
+        {pwOpen && <NewPasswordForm onDone={() => setPwOpen(false)} />}
+      </section>
+      <section className="card">
+        <h2>Sair da conta</h2>
+        <p className="muted small">Ao sair, o progresso some deste aparelho, mas continua salvo na sua conta.</p>
+        <div className="actions">
+          <button className="btn danger" disabled={busy} onClick={() => void logout()}>
+            {busy ? 'Saindo…' : 'Sair'}
+          </button>
+        </div>
+      </section>
+    </>
   )
 }
 

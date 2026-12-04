@@ -7,6 +7,10 @@ import { engine, lineToCp } from '../lib/engine'
 import { eloUpdate, loadPuzzles, pickPuzzle, type Puzzle } from '../lib/puzzles'
 import { bumpDaily, getState, nextDue, update, useStore, type ReviewCard } from '../lib/store'
 import { THEMES, TRAINING_THEMES, themeName } from '../data/themes'
+import { calcTip, explainMove, type Explanation } from '../lib/explain'
+import { CalcTip, ExplainBlock, LineStepper } from '../components/Explain'
+import { CalcMethod } from '../components/CalcMethod'
+import { useLineView } from '../lib/lineview'
 
 type Mode = 'adaptativo' | 'tema' | 'erros'
 
@@ -97,6 +101,10 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
   const [delta, setDelta] = useState<number | null>(null)
   const [sessionStats, setSession] = useState({ ok: 0, total: 0 })
   const [failedShown, setFailedShown] = useState(false)
+  const [why, setWhy] = useState<{ key: number; ex?: Explanation | null; tip?: string; failed?: boolean } | null>(null)
+  const whyId = useRef(0)
+  const lines = useLineView()
+  const closeLine = lines.close
   const gameRef = useRef<Chess>(new Chess())
   const stepRef = useRef(0)
   const failedRef = useRef(false)
@@ -110,9 +118,20 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
     () => () => {
       timers.current.forEach(clearTimeout)
       engine.cancel('review')
+      engine.cancel('why')
     },
     [],
   )
+
+  /** "Por que não funciona": explica o lance errado com o motor. */
+  function explainWrong(fenBefore: string, uci: string) {
+    const id = ++whyId.current
+    engine.cancel('why')
+    setWhy({ key: id })
+    explainMove(fenBefore, uci, { depth: 12, tag: 'why' })
+      .then((e) => id === whyId.current && setWhy({ key: id, ex: e, tip: calcTip(e, null, fenBefore, uci) }))
+      .catch(() => id === whyId.current && setWhy({ key: id, failed: true }))
+  }
 
   const sync = () => setFen(gameRef.current.fen())
 
@@ -122,6 +141,10 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
     setHint(null)
     setWrongSq(null)
     setDelta(null)
+    whyId.current++
+    engine.cancel('why')
+    setWhy(null)
+    closeLine()
     failedRef.current = false
     setFailedShown(false)
     recordedRef.current = false
@@ -171,7 +194,7 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
       setStatus('playing')
       setMsg(`Posição de uma partida sua. Você jogou ${e.card.label ?? 'um lance ruim'} aqui. Encontre o melhor lance para as ${sideName(g.turn())}.`)
     }
-  }, [all, byId, mode, theme])
+  }, [all, byId, mode, theme, closeLine])
 
   useEffect(() => {
     next()
@@ -257,6 +280,8 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
       setLastMove([m.from, m.to])
       sync()
       setHint(null)
+      whyId.current++
+      setWhy(null)
       stepRef.current += 1
       if (stepRef.current >= ex.puzzle.moves.length || g.isCheckmate()) {
         finish(true)
@@ -272,7 +297,8 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
       }, 400)
       return true
     }
-    // errado: mostra o lance e desfaz
+    // errado: mostra o lance, explica por que não funciona e desfaz
+    explainWrong(g.fen(), uci)
     tryMove(g, uci)
     setLastMove([m.from, m.to])
     sync()
@@ -320,6 +346,7 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
           finishReview(true)
         } else {
           setMsg('Esse lance não resolve. Tente de novo ou veja a solução.')
+          explainWrong(before, uci)
           if (!failedRef.current) {
             failedRef.current = true
             setFailedShown(true)
@@ -441,7 +468,16 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
   return (
     <div className="train-layout">
       <div className="board-col">
-        <Board fen={fen || (ex.kind === 'puzzle' ? ex.puzzle.fen : ex.card.fen)} orientation={orientation} movable={status === 'playing' ? myColor : false} onMove={onMove} lastMove={lastMove} highlights={highlights} id="puzzle" />
+        <Board
+          fen={lines.board?.fen ?? (fen || (ex.kind === 'puzzle' ? ex.puzzle.fen : ex.card.fen))}
+          orientation={orientation}
+          movable={status === 'playing' && !lines.view ? myColor : false}
+          onMove={onMove}
+          lastMove={lines.board ? lines.board.lastMove : lastMove}
+          highlights={lines.board ? undefined : highlights}
+          id="puzzle"
+        />
+        {lines.view && <LineStepper view={lines.view} setIdx={lines.setIdx} onClose={lines.close} />}
       </div>
       <div className="side-col">
         <div className={'card status-card ' + status}>
@@ -449,6 +485,12 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
             <span className={'turn-dot ' + myColor} /> Você joga de <strong>{sideName(myColor)}</strong>
           </div>
           <p className="status-msg">{msg || 'Aguarde o lance do adversário…'}</p>
+          {why && (
+            <div className="explain">
+              <ExplainBlock label="Por que não funciona" ex={why.ex} tone="bad" onShowLine={lines.open} loading={why.failed ? false : undefined} />
+              {why.tip && <CalcTip tip={why.tip} />}
+            </div>
+          )}
           {status === 'solved' && <div className="result ok">✓ Correto!</div>}
           {status === 'failed' && <div className="result bad">✗ Vamos revisar este depois</div>}
           {delta !== null && (
@@ -511,8 +553,9 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
             </span>
           </div>
           <p className="muted small">
-            Dica de treino: não tenha pressa. Antes de mover, olhe <em>todos</em> os xeques, capturas e ameaças — dos dois lados.
+            Dica de treino: não tenha pressa. Antes de mover, olhe <em>todos</em> os xeques, capturas e ameaças, dos dois lados.
           </p>
+          <CalcMethod compact />
         </div>
       </div>
     </div>

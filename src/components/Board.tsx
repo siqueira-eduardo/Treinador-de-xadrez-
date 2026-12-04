@@ -17,6 +17,11 @@ type Props = {
   id?: string
   /** selo (ex.: ícone de classificação) no canto de uma casa */
   badge?: { square: string; node: ReactNode } | null
+  /**
+   * Treino de cálculo "sem mexer": o tabuleiro mostra `fen`, mas os lances são
+   * conferidos nesta outra posição (a que está na cabeça do aluno). Só toque, sem arrastar.
+   */
+  logicFen?: string
 }
 
 const PIECE_NAME: Record<string, string> = { K: 'Rei', Q: 'Dama', R: 'Torre', B: 'Bispo', N: 'Cavalo', P: 'Peão' }
@@ -34,31 +39,38 @@ export const LABELED_PIECES = Object.fromEntries(
   }),
 )
 
+// coordenadas como no Chess.com: cor da casa oposta, pequenas e em negrito
+const NOTATION_LIGHT: CSSProperties = { color: '#6f8f4e', fontWeight: 700 }
+const NOTATION_DARK: CSSProperties = { color: '#eeeed2', fontWeight: 700 }
+const NOTATION_ALPHA: CSSProperties = { fontSize: 'clamp(10px, 2.8vw, 13px)', bottom: 0, right: 3, lineHeight: 1.2, pointerEvents: 'none', zIndex: 1 }
+const NOTATION_NUM: CSSProperties = { fontSize: 'clamp(10px, 2.8vw, 13px)', top: 1, left: 3, lineHeight: 1.2, pointerEvents: 'none', zIndex: 1 }
+
 const LAST_MOVE: CSSProperties = { background: 'rgba(155, 199, 0, 0.41)' }
 const SELECTED: CSSProperties = { background: 'rgba(20, 85, 30, 0.5)' }
 const CHECK: CSSProperties = {
   background: 'radial-gradient(ellipse at center, rgba(255,0,0,0.85) 0%, rgba(231,0,0,0.5) 30%, rgba(169,0,0,0) 75%)',
 }
 
-export function Board({ fen, orientation = 'white', movable = false, onMove, lastMove, arrows, highlights, id, badge }: Props) {
+export function Board({ fen, orientation = 'white', movable = false, onMove, lastMove, arrows, highlights, id, badge, logicFen }: Props) {
   const [selected, setSelected] = useState<Square | null>(null)
   const [promo, setPromo] = useState<{ from: Square; to: Square; color: 'w' | 'b' } | null>(null)
-  const [prevFen, setPrevFen] = useState(fen)
+  const posKey = fen + '|' + (logicFen ?? '')
+  const [prevFen, setPrevFen] = useState(posKey)
 
   // Ao mudar a posição, limpa a seleção (padrão recomendado pelo React para derivar estado)
-  if (prevFen !== fen) {
-    setPrevFen(fen)
+  if (prevFen !== posKey) {
+    setPrevFen(posKey)
     setSelected(null)
     setPromo(null)
   }
 
   const game = useMemo(() => {
     try {
-      return new Chess(fen)
+      return new Chess(logicFen ?? fen)
     } catch {
       return new Chess()
     }
-  }, [fen])
+  }, [fen, logicFen])
 
   const turn = game.turn()
   const canMoveSide = (c: 'w' | 'b') => movable === 'both' || movable === c
@@ -73,7 +85,7 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
     styles[lastMove[0]] = LAST_MOVE
     styles[lastMove[1]] = LAST_MOVE
   }
-  if (game.inCheck()) {
+  if (game.inCheck() && !logicFen) {
     const board = game.board()
     for (const row of board)
       for (const p of row) if (p && p.type === 'k' && p.color === turn) styles[p.square] = { ...styles[p.square], ...CHECK }
@@ -126,15 +138,19 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
           boardOrientation: orientation,
           squareStyles: styles,
           arrows: arrows ?? [],
-          allowDragging: !!movable,
+          allowDragging: !!movable && !logicFen,
           animationDurationInMs: 180,
           pieces: LABELED_PIECES,
           darkSquareStyle: { backgroundColor: '#769656' },
           lightSquareStyle: { backgroundColor: '#eeeed2' },
+          lightSquareNotationStyle: NOTATION_LIGHT,
+          darkSquareNotationStyle: NOTATION_DARK,
+          alphaNotationStyle: NOTATION_ALPHA,
+          numericNotationStyle: NOTATION_NUM,
           boardStyle: { borderRadius: 6, boxShadow: '0 6px 24px rgba(0,0,0,.35)' },
           canDragPiece: ({ piece }) => {
             const c = piece.pieceType[0] as 'w' | 'b'
-            return !!movable && c === turn && canMoveSide(c)
+            return !!movable && !logicFen && c === turn && canMoveSide(c)
           },
           onPieceDrop: ({ sourceSquare, targetSquare }) => {
             if (!targetSquare || sourceSquare === targetSquare) return false
@@ -156,6 +172,7 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
                 <button
                   key={p}
                   className="promo-btn"
+                  aria-label={PROMO_NAME[p]}
                   onClick={() => {
                     const m = { from: promo.from, to: promo.to, promotion: p }
                     setPromo(null)
@@ -163,7 +180,7 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
                     onMove?.(m)
                   }}
                 >
-                  {pieceGlyph(promo.color, p)}
+                  {promoPiece(promo.color, p)}
                 </button>
               ))}
             </div>
@@ -186,8 +203,10 @@ function SquareBadge({ square, orientation, node }: { square: string; orientatio
   )
 }
 
-function pieceGlyph(color: 'w' | 'b', p: string) {
-  const w: Record<string, string> = { q: '♕', r: '♖', b: '♗', n: '♘' }
-  const b: Record<string, string> = { q: '♛', r: '♜', b: '♝', n: '♞' }
-  return color === 'w' ? w[p] : b[p]
+const PROMO_NAME: Record<string, string> = { q: 'Dama', r: 'Torre', b: 'Bispo', n: 'Cavalo' }
+
+/** Peça de verdade (SVG do tabuleiro) no seletor de promoção, em vez de símbolos que mudam por aparelho. */
+function promoPiece(color: 'w' | 'b', p: string) {
+  const Svg = (defaultPieces as Record<string, (props?: { svgStyle?: CSSProperties }) => ReactNode>)[color + p.toUpperCase()]
+  return Svg ? Svg({ svgStyle: { width: '100%', height: '100%' } }) : p
 }

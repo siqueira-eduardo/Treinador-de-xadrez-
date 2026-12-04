@@ -12,6 +12,16 @@ export function showBoard() {
   window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
+/** Depois de renderizar, rola até o tabuleiro (para ver uma linha sendo mostrada). */
+export function scrollToBoard() {
+  requestAnimationFrame(() => {
+    const el = document.querySelector('.board-col')
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY - 8
+    window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  })
+}
+
 type WakeLockSentinelLike = { release: () => Promise<void> }
 
 /** Mantém a tela do celular acesa enquanto `active` for verdadeiro (ex.: durante uma partida). */

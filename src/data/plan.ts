@@ -83,6 +83,7 @@ export function dailyTasks(minutes: number, rating: number): DailyTask[] {
   const puzzles = minutes >= 60 ? 25 : minutes >= 40 ? 18 : 10
   const tasks: DailyTask[] = [{ id: 'puzzles', label: `Resolver ${puzzles} puzzles`, target: puzzles, key: 'puzzlesOk', to: '/taticas' }]
   tasks.push({ id: 'review', label: 'Revisar 3 erros antigos', target: 3, key: 'mistakes', to: '/taticas?modo=erros' })
+  tasks.push({ id: 'calc', label: 'Calcular 3 linhas sem mexer', target: 3, key: 'calc', to: '/calculo' })
   if (minutes >= 40) {
     tasks.push({ id: 'game', label: 'Jogar 1 partida contra o bot', target: 1, key: 'games', to: '/jogar' })
     tasks.push({ id: 'analysis', label: 'Analisar 1 partida', target: 1, key: 'analyses', to: '/analise' })

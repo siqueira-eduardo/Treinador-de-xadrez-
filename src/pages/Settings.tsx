@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { exportData, importData, resetAll, update, useStore, type Platform } from '../lib/store'
-import { AccountCard } from '../components/Account'
+import { AccountSummary } from '../components/Account'
 import { useSync } from '../lib/sync'
 
 export default function Settings() {
@@ -42,7 +42,7 @@ export default function Settings() {
           <h1>Ajustes</h1>
         </div>
       </header>
-      <AccountCard />
+      <AccountSummary />
       <section className="card">
         <h2>Perfil</h2>
         <label className="field">

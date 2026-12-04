@@ -4,7 +4,7 @@ import { todayKey } from '../lib/chess'
 import { update, type Platform } from '../lib/store'
 import { initialPuzzleRating } from '../lib/puzzles'
 import { syncNow, useSync } from '../lib/sync'
-import { AuthForm } from '../components/Account'
+import { AuthScreen } from '../components/AuthScreen'
 
 export default function Onboarding() {
   const [name, setName] = useState('')
@@ -16,6 +16,14 @@ export default function Onboarding() {
   const sync = useSync()
 
   const r = Number(rating)
+  // tela própria de entrar (some sozinha quando o login dá certo)
+  if (showLogin && !sync.userId)
+    return (
+      <main className="onboarding auth-page">
+        <AuthScreen onBack={() => setShowLogin(false)} backLabel="Começar sem conta" />
+      </main>
+    )
+
   const valid = Number.isFinite(r) && r >= 100 && r <= 3000
 
   function start() {
@@ -67,15 +75,6 @@ export default function Onboarding() {
               </p>
             </div>
           )
-        ) : showLogin ? (
-          <div className="onb-login">
-            <h2>Entrar na sua conta</h2>
-            <p className="muted small">Seu progresso salvo na nuvem aparece aqui.</p>
-            <AuthForm />
-            <button className="link-btn" onClick={() => setShowLogin(false)}>
-              ← Começar sem conta
-            </button>
-          </div>
         ) : (
           <div className="onb-login compact">
             <span>Já treinou em outro aparelho?</span>

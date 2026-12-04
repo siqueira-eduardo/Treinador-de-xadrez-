@@ -20,6 +20,13 @@ export type IconName =
   | 'anterior'
   | 'proximo'
   | 'fim'
+  | 'calculo'
+  | 'email'
+  | 'cadeado'
+  | 'olho'
+  | 'olho-off'
+  | 'check'
+  | 'aparelhos'
 
 const PATHS: Record<IconName, ReactNode> = {
   // casas de tabuleiro 2×2
@@ -94,6 +101,48 @@ const PATHS: Record<IconName, ReactNode> = {
   anterior: <path d="M14.5 5.5 8 12l6.5 6.5" />,
   proximo: <path d="M9.5 5.5 16 12l-6.5 6.5" />,
   fim: <path d="M7 5.5 13.5 12 7 18.5M17 5.5v13" />,
+  email: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+      <path d="m4.5 7 7.5 6 7.5-6" />
+    </>
+  ),
+  cadeado: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </>
+  ),
+  olho: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  'olho-off': (
+    <>
+      <path d="M4 4l16 16" />
+      <path d="M9.9 5.8A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.8 3.6M6.6 6.9C3.9 8.6 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.3-1.1" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </>
+  ),
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  aparelhos: (
+    <>
+      <rect x="2.5" y="5" width="13" height="10" rx="1.8" />
+      <path d="M6 18.5h6" />
+      <rect x="15.5" y="8.5" width="6" height="11" rx="1.5" />
+    </>
+  ),
+  // árvore de variantes
+  calculo: (
+    <>
+      <circle cx="6" cy="18" r="2.2" />
+      <circle cx="18" cy="6" r="2.2" />
+      <circle cx="18" cy="18" r="2.2" />
+      <path d="M6 15.8V10a4 4 0 0 1 4-4h5.8M8.2 18h7.6" />
+    </>
+  ),
 }
 
 export function Icon({ name, size = 22, className }: { name: IconName; size?: number; className?: string }) {

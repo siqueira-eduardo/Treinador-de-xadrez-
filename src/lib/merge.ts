@@ -60,7 +60,7 @@ export function mergeStates(localIn: State, remoteIn: State): State {
       continue
     }
     const m = { ...o }
-    for (const key of Object.keys(v) as (keyof DailyStats)[]) m[key] = Math.max(o[key] ?? 0, v[key] ?? 0)
+    for (const key of new Set([...Object.keys(o), ...Object.keys(v)]) as Set<keyof DailyStats>) m[key] = Math.max(o[key] ?? 0, v[key] ?? 0)
     daily[k] = m
   }
 
@@ -68,6 +68,12 @@ export function mergeStates(localIn: State, remoteIn: State): State {
   for (const [k, v] of Object.entries(newer.fischer)) {
     const o = fischer[k]
     fischer[k] = o ? { best: Math.max(o.best, v.best), plays: Math.max(o.plays, v.plays), last: v.last } : v
+  }
+
+  const calc = { ...(older.calc ?? {}) }
+  for (const [k, v] of Object.entries(newer.calc ?? {})) {
+    const o = calc[k]
+    calc[k] = o ? { ok: Math.max(o.ok, v.ok), total: Math.max(o.total, v.total), streak: v.streak, best: Math.max(o.best, v.best) } : v
   }
 
   const ratingMap = new Map<string, { date: string; rating: number }>()
@@ -92,6 +98,7 @@ export function mergeStates(localIn: State, remoteIn: State): State {
     resetAt: Math.max(a.resetAt, b.resetAt),
     removed,
     fischer,
+    calc,
   }
 }
 

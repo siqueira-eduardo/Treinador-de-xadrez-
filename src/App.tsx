@@ -16,6 +16,8 @@ const PAGES = {
   Endgames: () => import('./pages/Endgames'),
   Settings: () => import('./pages/Settings'),
   Fischer: () => import('./pages/Fischer'),
+  Calc: () => import('./pages/Calc'),
+  Conta: () => import('./pages/Conta'),
 }
 
 // Se o site foi atualizado com o app aberto, a tela antiga pode não existir mais: recarrega uma vez.
@@ -41,6 +43,8 @@ const Openings = lazyPage(PAGES.Openings)
 const Endgames = lazyPage(PAGES.Endgames)
 const Settings = lazyPage(PAGES.Settings)
 const Fischer = lazyPage(PAGES.Fischer)
+const Calc = lazyPage(PAGES.Calc)
+const Conta = lazyPage(PAGES.Conta)
 
 function usePreloadPages() {
   useEffect(() => {
@@ -77,6 +81,7 @@ const MAIN: NavEntry[] = [
   { to: '/analise', label: 'Análise', icon: 'analise' },
 ]
 const MORE: NavEntry[] = [
+  { to: '/calculo', label: 'Cálculo', icon: 'calculo' },
   { to: '/aberturas', label: 'Aberturas', icon: 'aberturas' },
   { to: '/finais', label: 'Finais', icon: 'finais' },
   { to: '/fischer', label: 'Fischer', icon: 'fischer' },
@@ -146,7 +151,7 @@ function Shell({ goal }: { goal: number }) {
             <div className="brand-sub">rumo aos {goal}</div>
           </div>
         </div>
-        <NavLink to="/config" className="sync-link">
+        <NavLink to="/conta" className="sync-link">
           <SyncBadge />
         </NavLink>
         <nav className="nav">
@@ -169,6 +174,8 @@ function Shell({ goal }: { goal: number }) {
             <Route path="/aberturas" element={<Openings />} />
             <Route path="/finais" element={<Endgames />} />
             <Route path="/fischer" element={<Fischer />} />
+            <Route path="/calculo" element={<Calc />} />
+            <Route path="/conta" element={<Conta />} />
             <Route path="/config" element={<Settings />} />
             <Route path="*" element={<Dashboard />} />
           </Routes>
@@ -194,7 +201,7 @@ function Shell({ goal }: { goal: number }) {
                 <NavItem key={n.to} n={n} onClick={() => setSheet(false)} />
               ))}
             </nav>
-            <NavLink to="/config" className="sync-link" onClick={() => setSheet(false)}>
+            <NavLink to="/conta" className="sync-link" onClick={() => setSheet(false)}>
               <SyncBadge />
             </NavLink>
           </div>

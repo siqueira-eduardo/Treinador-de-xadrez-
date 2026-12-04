@@ -1,0 +1,125 @@
+// Blocos de explicação de lance + visualizador de linhas no tabuleiro.
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { Icon } from './Icon'
+import type { LineView } from '../lib/lineview'
+import type { Explanation, PlayLine } from '../lib/explain'
+
+/** Barra embaixo do tabuleiro para andar pela linha. */
+export function LineStepper({ view, setIdx, onClose }: { view: LineView; setIdx: (i: number) => void; onClose: () => void }) {
+  const { line, idx } = view
+  const tokens = line.text.split(' ')
+  return (
+    <div className="line-stepper" role="group" aria-label={view.title}>
+      <div className="ls-head">
+        <span className="ls-title">{view.title}</span>
+        <button className="link-btn ls-close" onClick={onClose}>
+          <Icon name="fechar" size={16} /> Voltar à partida
+        </button>
+      </div>
+      <div className="ls-moves">
+        {tokens.map((t, i) => (
+          <button key={i} className={'ls-move' + (i + 1 === idx ? ' on' : '')} onClick={() => setIdx(i + 1)}>
+            {t}
+          </button>
+        ))}
+      </div>
+      <div className="ls-nav">
+        <button className="btn ghost" onClick={() => setIdx(0)} aria-label="Posição inicial da linha">
+          <Icon name="inicio" />
+        </button>
+        <button className="btn ghost" onClick={() => setIdx(idx - 1)} disabled={idx <= 0} aria-label="Lance anterior da linha">
+          <Icon name="anterior" />
+        </button>
+        <button className="btn ghost" onClick={() => setIdx(idx + 1)} disabled={idx >= line.fens.length - 1} aria-label="Próximo lance da linha">
+          <Icon name="proximo" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+type Tone = 'good' | 'bad' | 'neutral'
+
+/** Explicação de um lance: o que faz, ameaça, resposta do adversário e saldo. */
+export function ExplainBlock({
+  label,
+  ex,
+  tone = 'neutral',
+  onShowLine,
+  loading,
+}: {
+  label: ReactNode
+  ex: Explanation | null | undefined
+  tone?: Tone
+  onShowLine: (line: PlayLine, title: string, idx?: number) => void
+  loading?: boolean
+}) {
+  if (!ex)
+    return (
+      <div className={'ex-block ' + tone}>
+        <div className="ex-head">
+          <span className="ex-label">{label}</span>
+        </div>
+        <p className="muted small ex-loading">{loading === false ? 'Não foi possível explicar este lance.' : 'Calculando as variantes…'}</p>
+      </div>
+    )
+  return (
+    <div className={'ex-block ' + tone}>
+      <div className="ex-head">
+        <span className="ex-label">{label}</span>
+        <strong className="ex-san">{ex.san}</strong>
+      </div>
+      <ul className="ex-facts">
+        {ex.facts.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+      {ex.threat && (
+        <div className="ex-row threat">
+          <p>
+            <strong>{ex.threat.text}</strong> <span className="ex-line">{ex.threat.line.text}</span>
+          </p>
+          <button className="btn ghost small" onClick={() => onShowLine(ex.threat!.line, `Ameaça de ${ex.san}`, 1)}>
+            Ver a ameaça
+          </button>
+        </div>
+      )}
+      {ex.bait && (
+        <div className="ex-row">
+          <p>{ex.bait.text}</p>
+          <button className="btn ghost small" onClick={() => onShowLine(ex.bait!.line, `E se capturar?`, 1)}>
+            Ver no tabuleiro
+          </button>
+        </div>
+      )}
+      {ex.reply && (
+        <div className="ex-row">
+          <p>{ex.reply.text}</p>
+          <p className="ex-line">Linha do motor: {ex.reply.line.text}</p>
+          {ex.outcome && <p className={'ex-outcome ' + (ex.net <= -1 || ex.cp <= -9000 ? 'bad' : ex.net >= 1 || ex.cp >= 9000 ? 'good' : '')}>{ex.outcome}</p>}
+          <button className="btn ghost small" onClick={() => onShowLine(ex.reply!.line, `Depois de ${ex.san}`, 1)}>
+            Ver a linha no tabuleiro
+          </button>
+        </div>
+      )}
+      {!ex.reply && ex.outcome && <p className="ex-outcome">{ex.outcome}</p>}
+    </div>
+  )
+}
+
+/** Caixa "Como calcular melhor". */
+export function CalcTip({ tip }: { tip: string }) {
+  return (
+    <div className="ex-tip">
+      <Icon name="dica" size={20} />
+      <div>
+        <strong>Como calcular melhor</strong>
+        <p>{tip}</p>
+        <Link to="/calculo" className="small">
+          Treinar cálculo
+        </Link>
+      </div>
+    </div>
+  )
+}

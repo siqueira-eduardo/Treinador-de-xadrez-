@@ -14,10 +14,10 @@ const CLOUD_HINT_KEY = 'treinador-xadrez-dica-nuvem'
 export default function Dashboard() {
   const s = useStore((st) => st)
   const profile = s.profile!
-  const today = s.daily[todayKey()] ?? emptyDaily()
+  const today = { ...emptyDaily(), ...s.daily[todayKey()] }
   const phase = phaseFor(profile.rating)
   const tasks = dailyTasks(profile.dailyMinutes, profile.rating)
-  const done = tasks.filter((t) => today[t.key] >= t.target).length
+  const done = tasks.filter((t) => (today[t.key] ?? 0) >= t.target).length
   const streak = trainingStreak(s)
   const [editing, setEditing] = useState(false)
   const [newRating, setNewRating] = useState(String(profile.rating))
@@ -74,7 +74,7 @@ export default function Dashboard() {
             <span className="muted small">Crie uma conta grátis para não perder nada e treinar no celular e no computador.</span>
           </div>
           <div className="actions">
-            <Link className="btn primary" to="/config">
+            <Link className="btn primary" to="/conta?modo=criar">
               Criar conta / entrar
             </Link>
             <button
@@ -141,7 +141,7 @@ export default function Dashboard() {
           </div>
           <ul className="tasks">
             {tasks.map((t) => {
-              const v = Math.min(today[t.key], t.target)
+              const v = Math.min(today[t.key] ?? 0, t.target)
               const ok = v >= t.target
               return (
                 <li key={t.id} className={ok ? 'done' : ''}>
@@ -218,6 +218,11 @@ export default function Dashboard() {
               <li key={c}>{c}</li>
             ))}
           </ol>
+          <div className="actions">
+            <Link className="btn ghost" to="/calculo">
+              <Icon name="calculo" size={18} /> Treinar cálculo
+            </Link>
+          </div>
           <details className="roadmap">
             <summary>Ver o roteiro completo até 1500</summary>
             {PHASES.map((p) => (

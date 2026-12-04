@@ -11,6 +11,9 @@ import { Chess, formatEval, pgnHeader, splitPgns, todayKey, winPercent, type Col
 import { engine, lineToCp } from '../lib/engine'
 import { bumpDaily, update, useStore } from '../lib/store'
 import { showBoard, useTopOnMount } from '../lib/ui'
+import { calcTip, explainMove, type Explanation } from '../lib/explain'
+import { CalcTip, ExplainBlock, LineStepper } from '../components/Explain'
+import { useLineView } from '../lib/lineview'
 
 type Source = 'colar' | 'online' | 'bot'
 
@@ -254,6 +257,9 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
   const [showBest, setShowBest] = useState(false)
   const [added, setAdded] = useState<number | null>(null)
   const [retry, setRetry] = useState<Retry | null>(null)
+  const [detail, setDetail] = useState<{ key: number; played?: Explanation | null; best?: Explanation | null; tip?: string; failed?: boolean } | null>(null)
+  const lines = useLineView()
+  const closeLine = lines.close
   const runId = useRef(0)
 
   const parsed = useMemo(() => {
@@ -300,9 +306,35 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
       setCur(Math.max(-1, Math.min(total - 1, i)))
       setShowBest(false)
       setRetry(null)
+      closeLine()
     },
-    [total],
+    [total, closeLine],
   )
+
+  // explicação detalhada dos momentos importantes (erros, brilhantes, ótimos lances)
+  useEffect(() => {
+    const p = analysis && cur >= 0 ? analysis.plies[cur] : undefined
+    if (!p || !(BAD.has(p.cls) || p.cls === 'brilliant' || p.cls === 'great')) return
+    let alive = true
+    const key = cur
+    void (async () => {
+      try {
+        const played = await explainMove(p.fenBefore, p.uci, { depth: 12, tag: 'explain' })
+        if (!alive) return
+        setDetail({ key, played })
+        if (!BAD.has(p.cls) || !p.bestUci) return
+        const best = await explainMove(p.fenBefore, p.bestUci, { depth: 12, tag: 'explain' })
+        if (!alive) return
+        setDetail({ key, played, best, tip: calcTip(played, best, p.fenBefore, p.uci) })
+      } catch {
+        if (alive) setDetail((d) => (d && d.key === key ? { ...d, failed: true } : { key, failed: true }))
+      }
+    })()
+    return () => {
+      alive = false
+      engine.cancel('explain')
+    }
+  }, [analysis, cur])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -311,13 +343,14 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
       else if (e.key === 'ArrowRight') setCur((c) => Math.min(total - 1, c + 1))
       else return
       engine.cancel('retry')
+      closeLine()
       setShowBest(false)
       setRetry(null)
       e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [total])
+  }, [total, closeLine])
 
   if (!parsed) {
     return (
@@ -457,15 +490,16 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
         <div className="board-col with-eval">
           <EvalBar cp={evalCp} orientation={myColor === 'w' ? 'white' : 'black'} />
           <Board
-            fen={boardFen}
+            fen={lines.board?.fen ?? boardFen}
             orientation={myColor === 'w' ? 'white' : 'black'}
-            lastMove={lastMove}
-            arrows={arrows}
-            badge={badge}
-            movable={inRetry && (retry!.status === 'trying' || retry!.status === 'wrong') ? ply!.color : false}
+            lastMove={lines.board ? lines.board.lastMove : lastMove}
+            arrows={lines.board ? [] : arrows}
+            badge={lines.board ? null : badge}
+            movable={!lines.view && inRetry && (retry!.status === 'trying' || retry!.status === 'wrong') ? ply!.color : false}
             onMove={onRetryMove}
             id="analysis"
           />
+          {lines.view && <LineStepper view={lines.view} setIdx={lines.setIdx} onClose={lines.close} />}
           <div className="nav-btns">
             <button className="btn ghost" onClick={() => go(-1)} aria-label="Início">
               <Icon name="inicio" />
@@ -586,6 +620,27 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
                 <span className={'eval-pill ' + (ply.evalAfter >= 0 ? 'w' : 'b')}>{formatEval(ply.evalAfter)}</span>
               </div>
               <p className={'coach-text' + (retry ? ' retry-' + retry.status : '')}>{retry ? retry.msg : explainPly(ply)}</p>
+              {!retry && (BAD.has(ply.cls) || ply.cls === 'brilliant' || ply.cls === 'great') && (
+                <div className="explain">
+                  <ExplainBlock
+                    label={BAD.has(ply.cls) ? 'O que aconteceu' : 'Por que funciona'}
+                    ex={detail?.key === cur ? detail.played : null}
+                    tone={BAD.has(ply.cls) ? 'bad' : 'good'}
+                    onShowLine={lines.open}
+                    loading={detail?.key === cur && detail.failed ? false : undefined}
+                  />
+                  {BAD.has(ply.cls) && ply.bestUci && (
+                    <ExplainBlock
+                      label="Melhor era"
+                      ex={detail?.key === cur ? detail.best : null}
+                      tone="good"
+                      onShowLine={lines.open}
+                      loading={detail?.key === cur && detail.failed ? false : undefined}
+                    />
+                  )}
+                  {detail?.key === cur && detail.tip && ply.color === myColor && <CalcTip tip={detail.tip} />}
+                </div>
+              )}
               {!retry && BAD.has(ply.cls) && ply.bestLine.length > 1 && <p className="small muted">Melhor linha: {ply.bestLine.join(' ')}</p>}
               <div className="actions">
                 {!retry && BAD.has(ply.cls) && ply.bestUci && (
