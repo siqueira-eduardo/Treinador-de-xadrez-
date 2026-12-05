@@ -117,7 +117,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
     }
     const draw = evaluateDraw(g)
     if (draw) {
-      if (lesson.goal === 'draw') return finish(true, `Empate garantido (${draw.toLowerCase()}). Defesa perfeita! 🛡️`)
+      if (lesson.goal === 'draw') return finish(true, `Empate garantido (${draw.toLowerCase()}). Defesa perfeita!`)
       return finish(false, `${draw}: empate. ${draw === 'Afogamento' ? 'Cuidado: o rei adversário ficou sem lances sem estar em xeque.' : ''}`)
     }
 
@@ -148,11 +148,11 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
     if (g.isCheckmate()) return finish(false, 'Você levou mate.')
     const d2 = evaluateDraw(g)
     if (d2) {
-      if (lesson.goal === 'draw') return finish(true, `Empate garantido (${d2.toLowerCase()}). 🛡️`)
+      if (lesson.goal === 'draw') return finish(true, `Empate garantido (${d2.toLowerCase()}).`)
       return finish(false, `${d2}: empate.`)
     }
     if (used >= lesson.maxMoves) {
-      if (lesson.goal === 'draw') return finish(true, `Você segurou ${used} lances. Empate garantido! 🛡️`)
+      if (lesson.goal === 'draw') return finish(true, `Você segurou ${used} lances. Empate garantido!`)
       return finish(false, `Acabaram os ${lesson.maxMoves} lances. Tente ser mais eficiente.`)
     }
     setStatus('playing')
@@ -228,7 +228,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
         <div className="side-col">
           <div className={'card status-card ' + status}>
             <div className="goal-line">
-              🎯 <strong>{GOAL_LABEL[lesson.goal]}</strong>
+              <Icon name="alvo" size={18} /> <strong>{GOAL_LABEL[lesson.goal]}</strong>
               {lesson.goal === 'draw' ? ` — sobreviva ${lesson.maxMoves} lances` : ` em até ${lesson.maxMoves} lances`}
             </div>
             <div className="turn-line">
@@ -254,7 +254,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
             </div>
           </div>
           <div className="card">
-            <h3>Como fazer</h3>
+            <h2 className="h3">Como fazer</h2>
             <ol className="checklist">
               {lesson.steps.map((s) => (
                 <li key={s}>{s}</li>

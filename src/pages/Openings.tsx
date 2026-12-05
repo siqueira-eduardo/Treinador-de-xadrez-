@@ -385,7 +385,15 @@ function LessonMode({ line, lesson, notes, built, onTrain }: { line: OpeningLine
 
           {stage === 'moves' && (
             <>
-              <div className="lesson-progress" aria-label={`Lance ${ply} de ${total}`}>
+              <div
+                className="lesson-progress"
+                role="progressbar"
+                aria-label="Progresso da linha"
+                aria-valuemin={0}
+                aria-valuemax={total}
+                aria-valuenow={ply}
+                aria-valuetext={`Lance ${ply} de ${total}`}
+              >
                 <span style={{ width: `${(ply / total) * 100}%` }} />
               </div>
               {feedback?.kind === 'ok' && <div className="result ok">✓ {feedback.text}</div>}
@@ -405,7 +413,9 @@ function LessonMode({ line, lesson, notes, built, onTrain }: { line: OpeningLine
                       <strong>Sua vez:</strong> qual é o {Math.floor(ply / 2) + 1}º lance das {sideName}?
                     </p>
                   )}
-                  {hint >= 1 && <p className="hint-text">💡 {hintText}</p>}
+                  {hint >= 1 && <p className="hint-text">
+                      <Icon name="dica" size={18} /> {hintText}
+                    </p>}
                   <WhyBlock why={why} onShowLine={lines.open} />
                   <div className="actions">
                     {hint < 2 && (

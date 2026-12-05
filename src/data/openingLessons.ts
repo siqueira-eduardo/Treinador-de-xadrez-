@@ -316,6 +316,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       14: 'Prepara o roque grande ou d5 no momento certo.',
     },
     hints: {
+      0: 'Ocupe o centro com o peão do rei.',
       2: 'O peão de e4 está atacado: capture.',
       4: 'Desenvolva atacando a dama.',
       6: 'Ocupe o centro com um peão.',
@@ -1049,7 +1050,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       15: 'Mais uma peça contra d4.',
       17: 'Rei em segurança.',
     },
-    arrows: { 9: ['d5c3'], 11: ['g7d4'], 13: ['c5d4'], 15: ['c6d4'] },
+    arrows: { 11: ['g7d4'], 13: ['c5d4'], 15: ['c6d4'] },
   },
 
   'fischer-envenenado': {

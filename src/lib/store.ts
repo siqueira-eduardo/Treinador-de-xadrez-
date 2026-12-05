@@ -1,6 +1,6 @@
 // Estado persistente do treinador (salvo no localStorage do navegador).
 import { useSyncExternalStore } from 'react'
-import { addDays, todayKey } from './chess'
+import { addDays, todayKey } from './date'
 
 export type Platform = 'chesscom' | 'lichess' | 'outro'
 

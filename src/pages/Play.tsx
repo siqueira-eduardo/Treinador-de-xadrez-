@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Board, type BoardMove } from '../components/Board'
 import { MoveList } from '../components/MoveList'
+import { Icon } from '../components/Icon'
 import { EvalBar } from '../components/EvalBar'
 import { BOT_LEVELS, botMove, levelByNumber, suggestedLevel } from '../lib/bot'
 import { Chess, sideName, todayKey, tryMove, winPercent, type Color } from '../lib/chess'
@@ -65,7 +66,8 @@ export default function Play() {
             })}
           </div>
           {recent.length >= 3 && wins >= 3 && level < 8 && (
-            <p className="hint-box">🚀 Você venceu {wins} das últimas {recent.length} contra este nível. Hora de subir para o nível {level + 1}!</p>
+            <p className="hint-box">
+              <Icon name="subir" size={18} /> Você venceu {wins} das últimas {recent.length} contra este nível. Hora de subir para o nível {level + 1}!</p>
           )}
           <p className="muted small">Os ratings são aproximados. Uma boa regra: jogue no nível em que você vence uns 40–60% das partidas.</p>
         </section>
@@ -370,7 +372,7 @@ function Game({
                 {view.inCheck() && myTurn && <p className="warn-text">Você está em xeque!</p>}
                 <div className="actions">
                   <button className="btn ghost" onClick={resign}>
-                    🏳 Abandonar
+                    <Icon name="bandeira" size={18} /> Abandonar
                   </button>
                   {coach && sans.length >= 2 && (
                     <button className="btn ghost" onClick={takeBack} disabled={!myTurn || checking}>

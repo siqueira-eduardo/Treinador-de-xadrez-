@@ -25,6 +25,8 @@ export type SearchOptions = {
   skill?: number
   /** Jobs com a mesma tag podem ser cancelados juntos */
   tag?: string
+  /** limpa a memória (tabela de transposição) antes: resultado sem influência das buscas anteriores */
+  fresh?: boolean
 }
 
 type Job = {
@@ -118,6 +120,7 @@ class Engine {
       this.send(`setoption name MultiPV value ${multipv}`)
       this.lastMultipv = multipv
     }
+    if (job.opts.fresh) this.send('ucinewgame')
     this.send(`position fen ${job.fen}`)
     const parts = ['go']
     if (job.opts.depth) parts.push('depth', String(job.opts.depth))

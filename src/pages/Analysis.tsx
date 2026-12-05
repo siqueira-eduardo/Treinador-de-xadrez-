@@ -151,10 +151,10 @@ function Picker({ onPick }: { onPick: (pgn: string, color: Color) => void }) {
       </header>
       <div className="tabs">
         <button className={'tab' + (src === 'bot' ? ' on' : '')} onClick={() => setSrc('bot')}>
-          Partidas contra o bot
+          Contra o bot
         </button>
         <button className={'tab' + (src === 'online' ? ' on' : '')} onClick={() => setSrc('online')}>
-          Chess.com / Lichess
+          Chess.com/Lichess
         </button>
         <button className={'tab' + (src === 'colar' ? ' on' : '')} onClick={() => setSrc('colar')}>
           Colar PGN

@@ -1,7 +1,8 @@
 // Conta (login) e sincronização do progresso com a nuvem (Supabase).
 // Sem login o app funciona igual, salvando só neste aparelho.
 import { useSyncExternalStore } from 'react'
-import { SUPABASE_KEY, SUPABASE_URL, appUrl, authRedirect, supabase, translateAuthError } from './supabase'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { SUPABASE_KEY, SUPABASE_URL, appUrl, authRedirect, getSupabase, translateAuthError } from './supabase'
 import { mergeStates } from './merge'
 import { getState, normalize, replaceState, resetAll, subscribe as subscribeStore, type State } from './store'
 
@@ -99,6 +100,7 @@ async function syncOnce() {
   if (!uid) return
   set({ status: 'syncing', error: null })
   try {
+    const supabase = await getSupabase()
     const { data, error } = await supabase.from('progress').select('data').eq('user_id', uid).maybeSingle()
     if (error) throw error
     if (info.userId !== uid) return
@@ -132,7 +134,22 @@ function errMsg(e: unknown): string {
 
 // ---------- conta ----------
 
+const OFFLINE = 'Sem conexão com o servidor. Verifique sua internet.'
+
+/** O cliente (já ligado aos eventos de login), ou null se não deu para carregá-lo (sem rede). */
+function client(): Promise<SupabaseClient | null> {
+  return getSupabase().then(
+    (supabase) => {
+      attach(supabase)
+      return supabase
+    },
+    () => null,
+  )
+}
+
 export async function signIn(email: string, password: string): Promise<string | null> {
+  const supabase = await client()
+  if (!supabase) return OFFLINE
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
   return error ? translateAuthError(error.message) : null
 }
@@ -154,6 +171,8 @@ export async function signUp(email: string, password: string): Promise<{ error?:
   } catch {
     // sem a função: segue para o cadastro padrão (com e-mail de confirmação)
   }
+  const supabase = await client()
+  if (!supabase) return { error: OFFLINE }
   const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: appUrl() } })
   if (error) return { error: translateAuthError(error.message) }
   // e-mail já cadastrado (o Supabase responde sem identidades para não revelar contas)
@@ -162,11 +181,15 @@ export async function signUp(email: string, password: string): Promise<{ error?:
 }
 
 export async function sendPasswordReset(email: string): Promise<string | null> {
+  const supabase = await client()
+  if (!supabase) return OFFLINE
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: appUrl() })
   return error ? translateAuthError(error.message) : null
 }
 
 export async function changePassword(password: string): Promise<string | null> {
+  const supabase = await client()
+  if (!supabase) return OFFLINE
   const { error } = await supabase.auth.updateUser({ password })
   return error ? translateAuthError(error.message) : null
 }
@@ -174,7 +197,8 @@ export async function changePassword(password: string): Promise<string | null> {
 /** Sai da conta e limpa o progresso deste aparelho (ele continua salvo na nuvem). */
 export async function signOutAndClear() {
   clearTimeout(timer)
-  await supabase.auth.signOut({ scope: 'local' })
+  const supabase = await client()
+  await supabase?.auth.signOut({ scope: 'local' })
   set({ userId: null, email: null, status: 'idle', lastSync: null, error: null, recovery: false })
   resetAll(false)
 }
@@ -182,11 +206,12 @@ export async function signOutAndClear() {
 // ---------- inicialização ----------
 
 let started = false
+let attached = false
 
-export function initSync() {
-  if (started || typeof window === 'undefined') return
-  started = true
-
+/** Liga o app aos eventos de login do Supabase (uma vez só). */
+function attach(supabase: SupabaseClient) {
+  if (attached) return
+  attached = true
   supabase.auth.onAuthStateChange((event, session) => {
     const user = session?.user ?? null
     const changed = (user?.id ?? null) !== info.userId
@@ -211,6 +236,16 @@ export function initSync() {
   } else if (authRedirect?.kind === 'error') {
     set({ notice: authRedirect.message })
   }
+}
+
+export function initSync() {
+  if (started || typeof window === 'undefined') return
+  started = true
+
+  // sem rede na primeira visita: segue só neste aparelho (tenta de novo quando a rede voltar)
+  void client().then((supabase) => {
+    if (!supabase) set({ ready: true })
+  })
 
   // cada mudança local é enviada alguns segundos depois
   subscribeStore(() => {
@@ -220,5 +255,8 @@ export function initSync() {
     if (document.visibilityState === 'visible') schedule(0)
     else if (info.userId) void syncNow()
   })
-  window.addEventListener('online', () => schedule(0))
+  window.addEventListener('online', () => {
+    if (!attached) void client()
+    schedule(0)
+  })
 }

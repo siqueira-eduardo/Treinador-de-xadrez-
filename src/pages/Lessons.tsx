@@ -20,6 +20,31 @@ const COLORS: Record<string, string> = {
 }
 const KIND: Record<LessonStep['kind'], string> = { text: 'Explicação', demo: 'Exemplo', try: 'Sua vez', practice: 'Prática' }
 
+// Etapa em que você parou em cada aula (só neste aparelho), para continuar depois.
+const POS_KEY = 'treinador-aula-etapa'
+function readPos(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(POS_KEY) ?? '{}') as Record<string, number>
+  } catch {
+    return {}
+  }
+}
+function savePos(id: string, i: number | null) {
+  try {
+    const all = readPos()
+    if (i === null) delete all[id]
+    else all[id] = i
+    localStorage.setItem(POS_KEY, JSON.stringify(all))
+  } catch {
+    // armazenamento cheio ou bloqueado: só não lembra a etapa
+  }
+}
+
+function stepName(s: LessonStep) {
+  const t = s.title.replace(/^Sua vez: /, '').replace(/^Prática: /, '')
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
 export default function Lessons() {
   const { id } = useParams()
   const lesson = id ? LESSONS.find((l) => l.id === id) : undefined
@@ -131,9 +156,14 @@ function Player({ lesson }: { lesson: Lesson }) {
   const [result, setResult] = useState<{ ok: number; total: number } | null>(null)
   const scores = useRef<Record<number, [number, number]>>({})
   const saved = useRef(false)
+  const [resumeAt, setResumeAt] = useState(() => {
+    const i = readPos()[lesson.id] ?? 0
+    return i > 0 && i < steps.length ? i : 0
+  })
 
   function go(i: number) {
     setIdx(i)
+    if (i >= 0 && i < steps.length) savePos(lesson.id, i)
     window.scrollTo(0, 0)
   }
 
@@ -148,6 +178,8 @@ function Player({ lesson }: { lesson: Lesson }) {
       const ok = vals.reduce((a, v) => a + v[0], 0)
       const total = vals.reduce((a, v) => a + v[1], 0)
       setResult({ ok, total })
+      savePos(lesson.id, null)
+      setResumeAt(0)
       if (!saved.current) {
         saved.current = true
         update((d) => {
@@ -165,7 +197,7 @@ function Player({ lesson }: { lesson: Lesson }) {
 
   return (
     <div className="page">
-      <header className="page-head">
+      <header className="page-head lesson-head">
         <div>
           <Link className="link-btn back" to="/aulas">
             ← Todas as aulas
@@ -194,14 +226,25 @@ function Player({ lesson }: { lesson: Lesson }) {
             <ol className="step-list">
               {steps.map((s, i) => (
                 <li key={i}>
-                  <span className={'step-kind ' + s.kind}>{KIND[s.kind]}</span> {s.title.replace(/^Sua vez: /, '').replace(/^Prática: /, '')}
+                  <span className={'step-kind ' + s.kind}>{KIND[s.kind]}</span> {stepName(s)}
                 </li>
               ))}
             </ol>
             <div className="actions">
-              <button className="btn primary big" onClick={() => go(0)}>
-                Começar a aula
-              </button>
+              {resumeAt > 0 ? (
+                <>
+                  <button className="btn primary big" onClick={() => go(resumeAt)}>
+                    Continuar da etapa {resumeAt + 1}
+                  </button>
+                  <button className="btn ghost" onClick={() => go(0)}>
+                    Começar do início
+                  </button>
+                </>
+              ) : (
+                <button className="btn primary big" onClick={() => go(0)}>
+                  Começar a aula
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -376,17 +419,6 @@ function DemoView({ st, onNext, onBack }: { st: DemoStep; onNext: () => void; on
     <div className="train-layout">
       <div className="board-col">
         <Board fen={built.fens[k]} orientation={st.flip ? 'black' : 'white'} lastMove={k > 0 ? built.moves[k - 1] : null} id="aula" />
-        <div className="nav-btns">
-          <button className="btn ghost" onClick={() => setK(0)} disabled={k === 0} aria-label="Posição inicial">
-            <Icon name="inicio" />
-          </button>
-          <button className="btn ghost" onClick={() => setK(k - 1)} disabled={k === 0} aria-label="Lance anterior">
-            <Icon name="anterior" />
-          </button>
-          <button className="btn ghost" onClick={() => setK(k + 1)} disabled={k >= total} aria-label="Próximo lance">
-            <Icon name="proximo" />
-          </button>
-        </div>
       </div>
       <div className="side-col">
         <div className="card aula-card">
@@ -406,20 +438,33 @@ function DemoView({ st, onNext, onBack }: { st: DemoStep; onNext: () => void; on
               </p>
             </div>
           )}
-          {k < total ? (
-            <div className="actions">
+          <div className="actions">
+            {k < total ? (
               <button className="btn primary" onClick={() => setK(k + 1)}>
                 {k === 0 ? 'Ver o primeiro lance' : 'Próximo lance'}
               </button>
-              {onBack && k === 0 && (
+            ) : (
+              <button className="btn primary" onClick={onNext}>
+                Continuar
+              </button>
+            )}
+            {k > 0 ? (
+              <>
+                <button className="btn ghost icon-btn" onClick={() => setK(k - 1)} aria-label="Lance anterior">
+                  <Icon name="anterior" />
+                </button>
+                <button className="btn ghost icon-btn" onClick={() => setK(0)} aria-label="Ver de novo desde o início">
+                  <Icon name="inicio" />
+                </button>
+              </>
+            ) : (
+              onBack && (
                 <button className="btn ghost" onClick={onBack}>
                   Voltar
                 </button>
-              )}
-            </div>
-          ) : (
-            <StepActions onNext={onNext} onBack={() => setK(0)} label="Continuar" />
-          )}
+              )
+            )}
+          </div>
         </div>
       </div>
     </div>

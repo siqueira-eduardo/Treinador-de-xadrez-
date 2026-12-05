@@ -28,6 +28,9 @@ export type IconName =
   | 'check'
   | 'aparelhos'
   | 'aulas'
+  | 'alvo'
+  | 'bandeira'
+  | 'subir'
 
 const PATHS: Record<IconName, ReactNode> = {
   // casas de tabuleiro 2×2
@@ -142,6 +145,15 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M6.5 11.2v4.9c1.5 1.5 3.4 2.4 5.5 2.4s4-.9 5.5-2.4v-4.9M21.5 9v5.5" />
     </>
   ),
+  alvo: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="0.8" fill="currentColor" />
+    </>
+  ),
+  bandeira: <path d="M5.5 21V4M5.5 4.5h11l-2.2 4 2.2 4h-11" />,
+  subir: <path d="M12 19.5V5M5.5 11 12 4.5l6.5 6.5" />,
   // árvore de variantes
   calculo: (
     <>

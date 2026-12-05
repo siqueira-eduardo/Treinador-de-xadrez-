@@ -1,4 +1,5 @@
 import { Chess, type Move, type Square } from 'chess.js'
+export { addDays, todayKey } from './date'
 
 export type Color = 'w' | 'b'
 
@@ -86,20 +87,6 @@ export function pgnHeader(pgn: string, key: string): string | undefined {
 
 export function sideName(c: Color): string {
   return c === 'w' ? 'Brancas' : 'Pretas'
-}
-
-export function todayKey(d = new Date()): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
-
-export function addDays(key: string, days: number): string {
-  const [y, m, d] = key.split('-').map(Number)
-  const dt = new Date(y, m - 1, d)
-  dt.setDate(dt.getDate() + days)
-  return todayKey(dt)
 }
 
 export function shuffle<T>(arr: T[]): T[] {

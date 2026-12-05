@@ -1,5 +1,5 @@
 // Registro de um puzzle (rating, temas, histórico, revisão) — usado em Táticas e na prática das Aulas.
-import { addDays, todayKey } from './chess'
+import { addDays, todayKey } from './date'
 import { eloUpdate, type Puzzle } from './puzzles'
 import { bumpDaily, type State } from './store'
 

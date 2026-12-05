@@ -1,6 +1,6 @@
 import { PawnFile } from '../components/PawnFile'
 import { useState } from 'react'
-import { todayKey } from '../lib/chess'
+import { todayKey } from '../lib/date'
 import { update, type Platform } from '../lib/store'
 import { initialPuzzleRating } from '../lib/puzzles'
 import { syncNow, useSync } from '../lib/sync'

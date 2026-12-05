@@ -553,7 +553,10 @@ a,
   text-underline-offset: 3px;
 }
 .link-btn.back {
-  margin: 0 0 6px;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 2px;
+  padding: 4px 8px 4px 0;
   text-decoration: none;
 }
 .actions {
@@ -578,6 +581,17 @@ a,
   font-weight: 600;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
+}
+@media (max-width: 420px) {
+  /* celular estreito: as abas dividem a largura e cabem numa linha só */
+  .tabs {
+    gap: 0;
+  }
+  .tab {
+    flex: 1 1 auto;
+    padding: 10px 6px;
+    font-size: 0.9rem;
+  }
 }
 .tab.on {
   color: var(--text);
@@ -682,6 +696,15 @@ a,
 .chip.warn {
   border-color: rgba(232, 145, 58, 0.6);
   color: #f3c08b;
+}
+/* no celular, chips clicáveis com área de toque de ~40px */
+@media (pointer: coarse), (max-width: 600px) {
+  button.chip,
+  a.chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
 }
 .chip-stat {
   margin-left: 6px;
@@ -2752,6 +2775,14 @@ a.stat:hover {
 .ask .result {
   font-size: 1.05rem;
 }
+h2.h3 {
+  font-size: 1.05rem;
+}
+.hint-text .icon,
+.hint-box .icon,
+.goal-line .icon {
+  color: var(--gold);
+}
 .hint-text {
   background: rgba(230, 191, 95, 0.1);
   border-left: 3px solid var(--gold);
@@ -2816,6 +2847,20 @@ a.stat:hover {
 .step-bar {
   display: flex;
   gap: 4px;
+}
+.btn.icon-btn {
+  min-width: 48px;
+  padding-inline: 10px;
+}
+@media (max-width: 860px) {
+  /* aula no celular: cabeçalho enxuto para o tabuleiro e a explicação caberem juntos */
+  .lesson-head h1 {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+  .lesson-head .link-btn.back {
+    margin: -6px 0 0;
+  }
 }
 .step-bar span {
   flex: 1;

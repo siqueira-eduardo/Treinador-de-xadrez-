@@ -1,21 +1,33 @@
 // Cliente do Supabase (login e banco de dados na nuvem).
 // A chave "publishable" é pública por natureza: o acesso aos dados é protegido
 // pelas regras de segurança (RLS) da tabela `progress` — cada usuário só vê o próprio progresso.
-import { createClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 export const SUPABASE_URL = 'https://ejgrwkvqonbexoubuknv.supabase.co'
 export const SUPABASE_KEY = 'sb_publishable_QkPub3OR2fv1PjmX8Rz5TA_1F9FmZDq'
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    flowType: 'implicit',
-    // O app usa HashRouter (#/rota); a resposta dos links de e-mail (#access_token=...)
-    // é lida à mão em `consumeAuthRedirect` para não confundir as rotas.
-    detectSessionInUrl: false,
-    persistSession: true,
-    autoRefreshToken: true,
-  },
-})
+let client: Promise<SupabaseClient> | null = null
+
+/** O cliente é carregado à parte (≈ 200 KB), para a primeira tela abrir sem esperar por ele. */
+export function getSupabase(): Promise<SupabaseClient> {
+  client ??= import('@supabase/supabase-js').then(({ createClient }) =>
+    createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        flowType: 'implicit',
+        // O app usa HashRouter (#/rota); a resposta dos links de e-mail (#access_token=...)
+        // é lida à mão em `readAuthRedirect` para não confundir as rotas.
+        detectSessionInUrl: false,
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    }),
+  )
+  // se falhar (sem rede), a próxima chamada tenta carregar de novo
+  client.catch(() => {
+    client = null
+  })
+  return client
+}
 
 export type AuthRedirect =
   | { kind: 'session'; accessToken: string; refreshToken: string; type: string }

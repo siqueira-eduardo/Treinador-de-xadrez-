@@ -250,7 +250,9 @@ export function Exercise({
               {status === 'shown' && solution.length > 0 && <span className="ex-solution"> {solution.join(' ')}</span>}
             </div>
           )}
-          {!done && hint >= 1 && spec.hint && <p className="hint-text">💡 {spec.hint}</p>}
+          {!done && hint >= 1 && spec.hint && <p className="hint-text">
+              <Icon name="dica" size={18} /> {spec.hint}
+            </p>}
           {!done && <WhyBlock why={why} onShowLine={lines.open} fineText={FINE} />}
           {done && success && <p className="why-fine ok-note">{success}</p>}
           <div className="actions">

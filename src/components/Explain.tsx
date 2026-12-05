@@ -148,13 +148,24 @@ export function WhyBlock({
   if (why.j.fine)
     return (
       <p className="why-fine">
-        <strong>{why.san}</strong> {fineText}
+        <strong>{why.san}</strong>{' '}
+        {why.j.ex.cp >= 9000 && why.j.best >= 9000 && why.j.ex.cp < why.j.best
+          ? 'também leva a mate, só que mais devagar. Procure o caminho mais rápido.'
+          : fineText}
       </p>
     )
   // não entrega material, mas deixa a chance passar
-  const missed = why.j.ex.net >= 0 && why.j.ex.cp > -9000 && why.j.loss >= 150 ? Math.max(1, Math.round(why.j.loss / 100)) : 0
+  const { ex, loss, best } = why.j
+  const passive = ex.net >= 0 && ex.cp > -9000 && loss >= 150
+  const missedMate = passive && best >= 9000 && ex.cp < 9000
+  const missed = passive && !missedMate ? Math.max(1, Math.round(loss / 100)) : 0
   return (
     <>
+      {missedMate && (
+        <p className="why-fine why-miss">
+          <strong>{why.san}</strong> não entrega nada, mas deixa a chance passar: o lance certo leva a <strong>mate forçado</strong>.
+        </p>
+      )}
       {missed > 0 && (
         <p className="why-fine why-miss">
           <strong>{why.san}</strong> não entrega nada, mas deixa a chance passar: pelo motor, o lance certo vale cerca de {missed}{' '}
