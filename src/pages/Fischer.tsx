@@ -14,6 +14,7 @@ import { CalcTip, ExplainBlock, LineStepper } from '../components/Explain'
 import { useLineView } from '../lib/lineview'
 import { CalcMethod } from '../components/CalcMethod'
 import { forcingArrows } from '../lib/calc'
+import { BackButton } from '../components/BackButton'
 
 const FISCHER_LINES = OPENINGS.filter((l) => l.group === 'fischer').length
 
@@ -306,9 +307,7 @@ function GuessGame({ game, fromStart, onBack }: { game: FischerGame; fromStart: 
     <div className="page">
       <header className="page-head">
         <div>
-          <button className="link-btn back" onClick={onBack}>
-            ← Todas as partidas
-          </button>
+          <BackButton label="Todas as partidas" onClick={onBack} />
           <h1>{game.title}</h1>
           <p className="muted">
             {game.white} × {game.black} · {game.event}, {game.year}

@@ -12,6 +12,7 @@ import { calcTip, explainMove, type Explanation } from '../lib/explain'
 import { CalcTip, ExplainBlock, LineStepper } from '../components/Explain'
 import { CalcMethod } from '../components/CalcMethod'
 import { useLineView } from '../lib/lineview'
+import { resultBadge } from '../lib/resultBadge'
 
 type Mode = 'adaptativo' | 'tema' | 'erros'
 
@@ -442,22 +443,17 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
           onMove={onMove}
           lastMove={lines.board ? lines.board.lastMove : lastMove}
           highlights={lines.board ? undefined : highlights}
+          badge={lines.board ? null : wrongSq ? resultBadge(wrongSq, false) : status === 'solved' ? resultBadge(lastMove?.[1], true) : null}
           id="puzzle"
         />
         {lines.view && <LineStepper view={lines.view} setIdx={lines.setIdx} onClose={lines.close} />}
       </div>
       <div className="side-col">
         <div className={'card status-card ' + status}>
-          <div className="turn-line">
+          <div className="turn-line soft">
             <span className={'turn-dot ' + myColor} /> Você joga de <strong>{sideName(myColor)}</strong>
           </div>
           <p className="status-msg">{msg || 'Aguarde o lance do adversário…'}</p>
-          {why && (
-            <div className="explain">
-              <ExplainBlock label="Por que não funciona" ex={why.ex} tone="bad" onShowLine={lines.open} loading={why.failed ? false : undefined} />
-              {why.tip && <CalcTip tip={why.tip} />}
-            </div>
-          )}
           {status === 'solved' && <div className="result ok">✓ Correto!</div>}
           {status === 'failed' && <div className="result bad">✗ Vamos revisar este depois</div>}
           {delta !== null && (
@@ -483,6 +479,12 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
               </button>
             )}
           </div>
+          {why && (
+            <div className="explain">
+              <ExplainBlock label="Por que não funciona" ex={why.ex} tone="bad" onShowLine={lines.open} loading={why.failed ? false : undefined} />
+              {why.tip && <CalcTip tip={why.tip} />}
+            </div>
+          )}
         </div>
 
         {puzzle && (

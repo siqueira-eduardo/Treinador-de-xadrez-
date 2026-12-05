@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from 'react'
 import { Icon } from './Icon'
 import { sendPasswordReset, setNotice, signIn, signUp } from '../lib/sync'
+import { BackButton } from './BackButton'
 
 export type AuthMode = 'login' | 'signup' | 'reset'
 
@@ -67,9 +68,7 @@ export function AuthScreen({ initial = 'login', onBack, backLabel = 'Voltar' }: 
   return (
     <div className="auth-screen">
       {onBack && (
-        <button className="link-btn back" onClick={onBack}>
-          ← {backLabel}
-        </button>
+        <BackButton label={backLabel} onClick={onBack} />
       )}
       <div className="auth-card">
         <div className="auth-hero">

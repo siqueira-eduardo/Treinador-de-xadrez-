@@ -7,6 +7,7 @@ import { engine, lineToCp } from '../lib/engine'
 import { bumpDaily, update, useStore } from '../lib/store'
 import { ENDGAMES, GOAL_LABEL, type EndgameLesson } from '../data/endgames'
 import { useTopOnMount } from '../lib/ui'
+import { BackButton } from '../components/BackButton'
 
 export default function Endgames() {
   const progress = useStore((s) => s.endgames)
@@ -206,9 +207,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
     <div className="page">
       <header className="page-head">
         <div>
-          <button className="link-btn back" onClick={onBack}>
-            ← Todos os finais
-          </button>
+          <BackButton label="Todos os finais" onClick={onBack} />
           <h1>{lesson.title}</h1>
           <p className="muted">{lesson.intro}</p>
         </div>

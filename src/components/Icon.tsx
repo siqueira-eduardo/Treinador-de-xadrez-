@@ -31,6 +31,8 @@ export type IconName =
   | 'alvo'
   | 'bandeira'
   | 'subir'
+  | 'instalar'
+  | 'compartilhar'
 
 const PATHS: Record<IconName, ReactNode> = {
   // casas de tabuleiro 2×2
@@ -154,6 +156,15 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   bandeira: <path d="M5.5 21V4M5.5 4.5h11l-2.2 4 2.2 4h-11" />,
   subir: <path d="M12 19.5V5M5.5 11 12 4.5l6.5 6.5" />,
+  // celular com seta para baixo
+  instalar: (
+    <>
+      <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+      <path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 18.5h3" />
+    </>
+  ),
+  // botão Compartilhar do iPhone: caixa com seta para cima
+  compartilhar: <path d="M12 3.5v11M8.5 7 12 3.5 15.5 7M8 10.5H6.5v9.5h11v-9.5H16" />,
   // árvore de variantes
   calculo: (
     <>

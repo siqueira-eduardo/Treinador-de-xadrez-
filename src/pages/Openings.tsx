@@ -11,6 +11,8 @@ import { OPENING_LESSONS, type OpeningLesson } from '../data/openingLessons'
 import { scrollToBoard, useTopOnMount } from '../lib/ui'
 import { useJudge } from '../lib/judge'
 import { useLineView } from '../lib/lineview'
+import { BackButton } from '../components/BackButton'
+import { resultBadge } from '../lib/resultBadge'
 
 type Mode = 'aula' | 'treinar'
 
@@ -182,9 +184,7 @@ function LineTrainer(props: { line: OpeningLine; mode: Mode; onMode: (m: Mode) =
     <div className="page">
       <header className="page-head">
         <div>
-          <button className="link-btn back" onClick={onBack}>
-            ← Todas as aberturas
-          </button>
+          <BackButton label="Todas as aberturas" onClick={onBack} />
           <h1>{line.name}</h1>
           <p className="muted">{line.summary}</p>
         </div>
@@ -335,7 +335,17 @@ function LessonMode({ line, lesson, notes, built, onTrain }: { line: OpeningLine
   return (
     <div className="train-layout">
       <div className="board-col">
-        <Board fen={fen} orientation={line.side === 'w' ? 'white' : 'black'} movable={asking && !lines.board ? line.side : false} onMove={onMove} lastMove={lastMove} arrows={arrows} highlights={highlights} id="opening" />
+        <Board
+          fen={fen}
+          orientation={line.side === 'w' ? 'white' : 'black'}
+          movable={asking && !lines.board ? line.side : false}
+          onMove={onMove}
+          lastMove={lastMove}
+          arrows={arrows}
+          highlights={highlights}
+          badge={lines.board ? null : resultBadge(wrongSq, false)}
+          id="opening"
+        />
         {lines.view ? (
           <LineStepper view={lines.view} setIdx={lines.setIdx} onClose={lines.close} />
         ) : (
@@ -413,10 +423,11 @@ function LessonMode({ line, lesson, notes, built, onTrain }: { line: OpeningLine
                       <strong>Sua vez:</strong> qual é o {Math.floor(ply / 2) + 1}º lance das {sideName}?
                     </p>
                   )}
-                  {hint >= 1 && <p className="hint-text">
+                  {hint >= 1 && (
+                    <p className="hint-text">
                       <Icon name="dica" size={18} /> {hintText}
-                    </p>}
-                  <WhyBlock why={why} onShowLine={lines.open} />
+                    </p>
+                  )}
                   <div className="actions">
                     {hint < 2 && (
                       <button className="btn ghost" onClick={() => setHint(hint + 1)}>
@@ -427,6 +438,7 @@ function LessonMode({ line, lesson, notes, built, onTrain }: { line: OpeningLine
                       Mostrar o lance
                     </button>
                   </div>
+                  <WhyBlock why={why} onShowLine={lines.open} />
                 </div>
               ) : (
                 <div className="actions">

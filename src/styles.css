@@ -1409,6 +1409,12 @@ a.stat:hover {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   user-select: none;
 }
+.cls-icon.res-ok {
+  background: var(--green);
+}
+.cls-icon.res-bad {
+  background: var(--red);
+}
 .cls-icon.sm {
   width: 16px;
   height: 16px;
@@ -1808,6 +1814,12 @@ a.stat:hover {
   font-size: 0.85rem;
   margin-bottom: 10px;
 }
+@media (max-width: 860px) {
+  /* 16px: abaixo disso o iPhone dá zoom ao tocar no campo */
+  .pgn-input {
+    font-size: 16px;
+  }
+}
 
 /* Jogar */
 .levels {
@@ -1987,6 +1999,15 @@ a.stat:hover {
 }
 .sync-link:hover .sync-badge {
   text-decoration: underline;
+}
+.install-steps {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.install-steps .icon {
+  color: var(--blue);
 }
 .cloud-hint {
   display: flex;
@@ -2852,16 +2873,7 @@ h2.h3 {
   min-width: 48px;
   padding-inline: 10px;
 }
-@media (max-width: 860px) {
-  /* aula no celular: cabeçalho enxuto para o tabuleiro e a explicação caberem juntos */
-  .lesson-head h1 {
-    font-size: 1.3rem;
-    margin: 0;
-  }
-  .lesson-head .link-btn.back {
-    margin: -6px 0 0;
-  }
-}
+
 .step-bar span {
   flex: 1;
   height: 6px;
@@ -3037,4 +3049,106 @@ h2.h3 {
 }
 .why-fine.why-miss {
   border-left-color: var(--orange);
+}
+
+/* ───── Celular: telas de treino (tabuleiro na tela) ─────
+   No navegador do celular sobra ~600px de altura acima da barra de abas: cabeçalho numa linha,
+   tabuleiro na largura toda e, logo abaixo, a pergunta, o resultado e os botões. */
+.back-text {
+  margin-left: 2px;
+}
+@media (max-width: 860px) {
+  .page:has(.train-layout) {
+    padding-top: calc(10px + env(safe-area-inset-top));
+    gap: 8px;
+  }
+  .page:has(.train-layout) .page-head {
+    align-items: center;
+    gap: 8px;
+  }
+  .page:has(.train-layout) .page-head > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+  /* seta de voltar ao lado do título (o texto fica para leitores de tela) */
+  .page:has(.train-layout) .page-head > div:has(> .link-btn.back) {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+  }
+  .page:has(.train-layout) .page-head .link-btn.back {
+    grid-row: 1 / span 2;
+    width: 40px;
+    height: 44px;
+    margin: 0 0 0 -10px;
+    padding: 0;
+    justify-content: center;
+  }
+  .page:has(.train-layout) .page-head .back-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .page:has(.train-layout) .page-head h1 {
+    font-size: 1.2rem;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .page:has(.train-layout) .page-head p.keep {
+    grid-column: 2;
+    margin: 0;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .page:has(.train-layout) .rating-badge {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 10px;
+  }
+  .page:has(.train-layout) .rating-badge strong {
+    font-size: 1.1rem;
+  }
+  .page:has(.train-layout) .tab {
+    padding-block: 9px;
+  }
+  /* quadro de status logo abaixo do tabuleiro, sem sobras */
+  .page:has(.train-layout) .side-col {
+    gap: 8px;
+  }
+  .page:has(.train-layout) .status-card {
+    padding: 10px 12px;
+  }
+  .page:has(.train-layout) .status-card .turn-line.soft,
+  .page:has(.train-layout) .status-card > .step-title {
+    display: none;
+  }
+  .page:has(.train-layout) .status-msg {
+    margin: 0 0 4px;
+    line-height: 1.35;
+  }
+  .page:has(.train-layout) .result {
+    font-size: 1.05rem;
+    margin: 2px 0;
+  }
+  .page:has(.train-layout) .hint-text {
+    margin: 4px 0;
+    padding: 6px 10px;
+  }
+  .page:has(.train-layout) .status-card .actions {
+    margin-top: 6px;
+  }
+  /* o iPhone dá zoom ao tocar em campos com letra menor que 16px */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
 }

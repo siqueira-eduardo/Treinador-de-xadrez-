@@ -14,6 +14,7 @@ import { showBoard, useTopOnMount } from '../lib/ui'
 import { calcTip, explainMove, type Explanation } from '../lib/explain'
 import { CalcTip, ExplainBlock, LineStepper } from '../components/Explain'
 import { useLineView } from '../lib/lineview'
+import { BackButton } from '../components/BackButton'
 
 type Source = 'colar' | 'online' | 'bot'
 
@@ -468,9 +469,7 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
     <div className="page">
       <header className="page-head">
         <div>
-          <button className="link-btn back" onClick={onBack}>
-            ← Outras partidas
-          </button>
+          <BackButton label="Outras partidas" onClick={onBack} />
           <h1>
             {white} × {black}
           </h1>

@@ -8,6 +8,7 @@ import { levelByNumber } from '../lib/botLevels'
 import { useSync } from '../lib/sync'
 import { Icon } from '../components/Icon'
 import { PawnFile } from '../components/PawnFile'
+import { InstallCard } from '../components/InstallCard'
 
 const CLOUD_HINT_KEY = 'treinador-xadrez-dica-nuvem'
 
@@ -116,6 +117,8 @@ export default function Dashboard() {
           </div>
         </section>
       )}
+
+      <InstallCard />
 
       <section className="card goal-card">
         <div className="goal-top">

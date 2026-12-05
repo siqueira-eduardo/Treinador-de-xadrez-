@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { exportData, importData, resetAll, update, useStore, type Platform } from '../lib/store'
 import { AccountSummary } from '../components/Account'
 import { useSync } from '../lib/sync'
+import { InstallCard } from '../components/InstallCard'
 
 export default function Settings() {
   const profile = useStore((s) => s.profile)!
@@ -88,6 +89,8 @@ export default function Settings() {
           <input type="number" value={profile.goal} onChange={(e) => set('goal', Math.max(500, Math.min(3000, Number(e.target.value) || 1500)))} />
         </label>
       </section>
+
+      <InstallCard dismissible={false} />
 
       <section className="card">
         <h2>Seus dados</h2>

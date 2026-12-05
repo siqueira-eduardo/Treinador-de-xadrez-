@@ -11,6 +11,7 @@ import { useLineView } from '../lib/lineview'
 import { loadPuzzles, pickPuzzle, type Puzzle } from '../lib/puzzles'
 import { bumpDaily, update, useStore } from '../lib/store'
 import { useTopOnMount } from '../lib/ui'
+import { BackButton } from '../components/BackButton'
 
 type Level = 2 | 3 | 4
 
@@ -250,9 +251,7 @@ function Drill({ level, all, onBack }: { level: Level; all: Puzzle[]; onBack: ()
     <div className="page">
       <header className="page-head">
         <div>
-          <button className="link-btn back" onClick={onBack}>
-            ← Cálculo
-          </button>
+          <BackButton label="Cálculo" onClick={onBack} />
           <h1>Calcule sem mexer</h1>
           <p className="muted keep">
             {LEVELS.find((l) => l.n === level)?.title} · você joga de {me === 'w' ? 'brancas' : 'pretas'}

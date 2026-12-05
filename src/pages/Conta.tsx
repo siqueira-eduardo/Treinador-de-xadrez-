@@ -4,6 +4,7 @@ import { AccountManage } from '../components/Account'
 import { AuthScreen } from '../components/AuthScreen'
 import { useSync } from '../lib/sync'
 import { useTopOnMount } from '../lib/ui'
+import { BackButton } from '../components/BackButton'
 
 export default function Conta() {
   useTopOnMount()
@@ -18,9 +19,7 @@ export default function Conta() {
     <div className="page">
       <header className="page-head">
         <div>
-          <button className="link-btn back" onClick={back}>
-            ← Voltar
-          </button>
+          <BackButton label="Voltar" onClick={back} />
           <h1>Sua conta</h1>
         </div>
       </header>

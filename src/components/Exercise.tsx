@@ -7,6 +7,7 @@ import { Chess, tryMove } from '../lib/chess'
 import { engine } from '../lib/engine'
 import { useJudge } from '../lib/judge'
 import { useLineView } from '../lib/lineview'
+import { resultBadge } from '../lib/resultBadge'
 
 export type ExerciseSpec = {
   fen: string
@@ -138,7 +139,7 @@ export function Exercise({
     wrongs.current += 1
     setMsg({
       tone: 'bad',
-      text: wrongs.current >= 2 ? `${san} também não resolve. Use a dica ou veja a solução.` : `${san} não resolve. Veja por quê e tente de novo.`,
+      text: wrongs.current >= 2 ? `${san} também não resolve. Use a dica ou veja a solução.` : `${san} não resolve. Tente de novo.`,
     })
     if (spec.hint) setHint((h) => Math.max(h, 1))
     later(() => setWrong(null), 1000)
@@ -232,13 +233,14 @@ export function Exercise({
           onMove={onMove}
           lastMove={lines.board ? lines.board.lastMove : (wrong?.last ?? lastMove)}
           highlights={lines.board ? undefined : highlights}
+          badge={lines.board ? null : wrong ? resultBadge(wrong.sq, false) : status === 'solved' ? resultBadge(lastMove?.[1], true) : null}
           id={id}
         />
         {lines.view && <LineStepper view={lines.view} setIdx={lines.setIdx} onClose={lines.close} />}
       </div>
       <div className="side-col">
         <div className={'card status-card aula-card' + (status === 'solved' ? ' solved' : '')}>
-          <div className="turn-line">
+          <div className="turn-line soft">
             <span className={'turn-dot ' + myColor} /> Você joga de <strong>{COLOR_NAME[myColor]}</strong>
           </div>
           {title && <h2 className="step-title">{title}</h2>}
@@ -250,10 +252,11 @@ export function Exercise({
               {status === 'shown' && solution.length > 0 && <span className="ex-solution"> {solution.join(' ')}</span>}
             </div>
           )}
-          {!done && hint >= 1 && spec.hint && <p className="hint-text">
+          {!done && hint >= 1 && spec.hint && (
+            <p className="hint-text">
               <Icon name="dica" size={18} /> {spec.hint}
-            </p>}
-          {!done && <WhyBlock why={why} onShowLine={lines.open} fineText={FINE} />}
+            </p>
+          )}
           {done && success && <p className="why-fine ok-note">{success}</p>}
           <div className="actions">
             {done ? (
@@ -271,6 +274,7 @@ export function Exercise({
               </>
             )}
           </div>
+          {!done && <WhyBlock why={why} onShowLine={lines.open} fineText={FINE} />}
         </div>
       </div>
     </div>
