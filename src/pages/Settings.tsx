@@ -3,11 +3,13 @@ import { exportData, importData, resetAll, update, useStore, type Platform } fro
 import { AccountSummary } from '../components/Account'
 import { useSync } from '../lib/sync'
 import { InstallCard } from '../components/InstallCard'
+import { feedbackOk, play, setPref, usePrefs } from '../lib/feedback'
 
 export default function Settings() {
   const profile = useStore((s) => s.profile)!
   const [msg, setMsg] = useState('')
   const sync = useSync()
+  const prefs = usePrefs()
   const fileRef = useRef<HTMLInputElement>(null)
 
   function set<K extends keyof typeof profile>(k: K, v: (typeof profile)[K]) {
@@ -88,6 +90,32 @@ export default function Settings() {
           <span>Meta de rating</span>
           <input type="number" value={profile.goal} onChange={(e) => set('goal', Math.max(500, Math.min(3000, Number(e.target.value) || 1500)))} />
         </label>
+      </section>
+
+      <section className="card">
+        <h2>Som e vibração</h2>
+        <label className="toggle">
+          <input type="checkbox" checked={prefs.som} onChange={(e) => setPref('som', e.target.checked)} />
+          <span>
+            <strong>Sons</strong> — lance, captura, xeque, acerto e erro.
+          </span>
+        </label>
+        <label className="toggle">
+          <input type="checkbox" checked={prefs.vibrar} onChange={(e) => setPref('vibrar', e.target.checked)} />
+          <span>
+            <strong>Vibração</strong> — ao mexer a peça, acertar e errar (Android; o iPhone não deixa sites vibrarem).
+          </span>
+        </label>
+        <button
+          className="btn ghost"
+          onClick={() => {
+            play('move')
+            window.setTimeout(() => play('capture'), 350)
+            window.setTimeout(() => feedbackOk(), 800)
+          }}
+        >
+          Testar o som
+        </button>
       </section>
 
       <InstallCard dismissible={false} />

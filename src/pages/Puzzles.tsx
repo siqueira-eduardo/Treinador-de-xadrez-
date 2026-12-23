@@ -13,6 +13,7 @@ import { CalcTip, ExplainBlock, LineStepper } from '../components/Explain'
 import { CalcMethod } from '../components/CalcMethod'
 import { useLineView } from '../lib/lineview'
 import { resultBadge } from '../lib/resultBadge'
+import { feedbackBad, feedbackOk } from '../lib/feedback'
 
 type Mode = 'adaptativo' | 'tema' | 'erros'
 
@@ -278,6 +279,7 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
       record(false)
     }
     setMsg('Não é esse. Tente de novo ou veja a solução.')
+    feedbackBad()
     later(() => {
       g.undo()
       setWrongSq(null)
@@ -341,12 +343,14 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
   }
 
   function finishReview(ok: boolean) {
+    if (!failedRef.current) feedbackOk()
     setStatus(failedRef.current ? 'failed' : 'solved')
     if (!failedRef.current) record(ok)
   }
 
   function finish(ok: boolean) {
     const realOk = ok && !failedRef.current
+    if (realOk) feedbackOk()
     setStatus(realOk ? 'solved' : 'failed')
     setMsg(realOk ? 'Resolvido!' : 'Resolvido — mas conta como erro (houve tentativa errada ou dica).')
     record(realOk)
@@ -526,6 +530,16 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
           </p>
           <CalcMethod compact />
         </div>
+        <Link className="card challenge-card ch-corrida" to="/desafios/corrida">
+          <span className="ch-icon">
+            <Icon name="cronometro" size={26} />
+          </span>
+          <span className="ch-body">
+            <strong>Corrida de puzzles</strong>
+            <span className="muted small">3 minutos, puzzles cada vez mais difíceis. Treine a velocidade dos padrões.</span>
+          </span>
+          <Icon name="proximo" size={20} className="ch-go" />
+        </Link>
       </div>
     </div>
   )

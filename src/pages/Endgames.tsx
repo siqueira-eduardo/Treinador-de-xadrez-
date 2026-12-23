@@ -8,6 +8,7 @@ import { bumpDaily, update, useStore } from '../lib/store'
 import { ENDGAMES, GOAL_LABEL, type EndgameLesson } from '../data/endgames'
 import { useTopOnMount } from '../lib/ui'
 import { BackButton } from '../components/BackButton'
+import { celebrate, feedbackBad, play } from '../lib/feedback'
 
 export default function Endgames() {
   const progress = useStore((s) => s.endgames)
@@ -75,6 +76,10 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
 
   function finish(ok: boolean, text: string) {
     setStatus(ok ? 'success' : 'fail')
+    if (ok) {
+      play('record')
+      celebrate(50)
+    } else feedbackBad()
     setMsg(text)
     if (recorded.current) return
     recorded.current = true

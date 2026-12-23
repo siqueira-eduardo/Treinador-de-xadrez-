@@ -33,6 +33,10 @@ export type IconName =
   | 'subir'
   | 'instalar'
   | 'compartilhar'
+  | 'cronometro'
+  | 'coracao'
+  | 'escudo'
+  | 'folga'
 
 const PATHS: Record<IconName, ReactNode> = {
   // casas de tabuleiro 2×2
@@ -165,6 +169,16 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   // botão Compartilhar do iPhone: caixa com seta para cima
   compartilhar: <path d="M12 3.5v11M8.5 7 12 3.5 15.5 7M8 10.5H6.5v9.5h11v-9.5H16" />,
+  cronometro: (
+    <>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5" />
+    </>
+  ),
+  coracao: <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" />,
+  escudo: <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6zM8.8 12.2l2.2 2.2 4.4-4.6" />,
+  // floco: dia de folga que manteve a sequência
+  folga: <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />,
   // árvore de variantes
   calculo: (
     <>

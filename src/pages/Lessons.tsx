@@ -12,6 +12,7 @@ import { bumpDaily, getState, update, useStore } from '../lib/store'
 import { THEMES, themeName } from '../data/themes'
 import { LESSONS, MODULES, type DemoStep, type Lesson, type LessonStep, type PracticeStep, type TextStep, type TryStep } from '../data/lessons'
 import { BackButton } from '../components/BackButton'
+import { celebrate, play } from '../lib/feedback'
 
 const COLORS: Record<string, string> = {
   g: 'rgba(129,182,76,0.9)',
@@ -181,6 +182,8 @@ function Player({ lesson }: { lesson: Lesson }) {
       setResult({ ok, total })
       savePos(lesson.id, null)
       setResumeAt(0)
+      play('record')
+      celebrate()
       if (!saved.current) {
         saved.current = true
         update((d) => {

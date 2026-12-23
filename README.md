@@ -8,9 +8,10 @@ Com uma **conta (opcional)**, o progresso também é salvo na nuvem e sincroniza
 
 | Área | O que faz |
 | --- | --- |
-| **Painel** | Meta 1500 com barra de progresso e gráfico, treino do dia (ajustado ao seu tempo), fase atual do roteiro, temas táticos mais fracos e sequência de dias. |
+| **Painel** | Meta 1500 com barra de progresso e gráfico, treino do dia (ajustado ao seu tempo), fase atual do roteiro, temas táticos mais fracos e **sequência com folgas**: a cada 7 dias de treino você ganha 1 folga (até 2), que segura a sequência num dia sem treino. A faixa da semana mostra os dias treinados e as folgas usadas. |
 | **Aulas** | Curso "Rumo aos 1500" com 15 aulas interativas em 3 módulos (peças penduradas, mates, garfo, cravada, espeto, descoberto, eliminar o defensor, finais de peões, mate em 2, atração e desvio, lance intermediário, peão passado). Cada aula tem explicação no tabuleiro com setas, exemplos lance a lance, exercícios "sua vez" (dica em duas etapas, explicação de cada erro e solução) e prática com puzzles reais do tema. O progresso entra no Painel e no treino do dia, e a aula interrompida continua de onde parou. |
 | **Táticas** | ~6.500 puzzles reais do Lichess (400–2100). Modo adaptativo (seu rating de puzzles sobe/desce), modo **por tema** (garfo, cravada, mate no corredor…) e **Meus erros** com repetição espaçada (1, 3, 7, 14, 30 dias). |
+| **Desafios** | Treinos curtos e intensos, com recordes: **Capivarada** (dois lances parecem bons, um entrega o jogo; ache o seguro — treina a checagem de xeques, capturas e ameaças), **Corrida** (3 minutos de puzzles cada vez mais difíceis; acertos seguidos dão +3/+5/+7/+10 s, erro tira 10 s), **Sobrevivência** (sem relógio, 3 erros e acabou) e **Visão do tabuleiro** (30 s para tocar nas casas pedidas). Inspirações em [PESQUISA.md](PESQUISA.md). |
 | **Jogar** | 8 níveis de bot (≈500 a ≈2200). **Modo treinador**: avisa quando seu lance entrega material ou permite mate e deixa você pensar de novo. |
 | **Análise** | **Revisão da partida** no estilo dos grandes sites: nome da abertura, precisão de cada lado, gráfico de avaliação e cada lance classificado com ícone (brilhante !!, ótimo !, melhor, excelente, bom, livro, imprecisão ?!, erro ?, chance perdida, capivarada ??). Um "treinador" explica cada lance, mostra o melhor e deixa você **tentar de novo** no tabuleiro. Importa partidas do **Chess.com** e do **Lichess** pelo usuário, ou PGN colado. Seus erros viram exercícios. Cada erro vem com a **explicação do porquê**: o que o lance faz, a melhor resposta do adversário (com a linha no tabuleiro), o saldo de material e uma dica de cálculo. |
 | **Aberturas** | Repertório pequeno e sólido (1.e4 com Italiana; 1...e5 e Gambito da Dama Recusado de pretas) + armadilhas clássicas + o repertório do Fischer. Cada linha tem uma **aula guiada**: o objetivo e as ideias, você tenta achar cada lance (com dica e setas), cada lance é explicado e os erros são explicados pelo motor; no fim, o plano do meio-jogo e os erros comuns. Depois, **treinar de memória** com repetição espaçada e revisão dos lances errados. |
@@ -35,6 +36,7 @@ O treinador abre em tela cheia, com ícone próprio, como um app. O Painel mostr
   (`public/sw.js`). O motor (Jogar/Análise) fica salvo na primeira vez que você joga com internet.
   Só o login e a sincronização com a nuvem precisam de conexão.
 - **A tela não apaga** durante uma partida contra o bot.
+- **Som e vibração**: som de lance, captura, xeque, acerto e erro (sintetizados no aparelho) e vibração curta no seu lance (Android). Dá para desligar em Ajustes.
 - Nas telas de treino o tabuleiro aparece primeiro, com o cabeçalho numa linha só: pergunta, resultado e botões
   cabem logo abaixo dele mesmo com as barras do navegador (testado de 360×640 a 430×739). Na revisão da partida,
   o treinador fica acima do tabuleiro.

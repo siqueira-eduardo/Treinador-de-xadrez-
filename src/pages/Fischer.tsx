@@ -15,6 +15,7 @@ import { useLineView } from '../lib/lineview'
 import { CalcMethod } from '../components/CalcMethod'
 import { forcingArrows } from '../lib/calc'
 import { BackButton } from '../components/BackButton'
+import { feedbackOk } from '../lib/feedback'
 
 const FISCHER_LINES = OPENINGS.filter((l) => l.group === 'fischer').length
 
@@ -207,6 +208,7 @@ function GuessGame({ game, fromStart, onBack }: { game: FischerGame; fromStart: 
     const helped = hint || scan
     if (mv.from === expected.from && mv.to === expected.to && (mv.promotion ?? '') === (expected.promotion ?? '')) {
       const pts = helped ? 2 : 3
+      feedbackOk()
       setGuessArrow(null)
       finishGuess({ ply, grade: 'exato', points: pts, guess: mv.san }, `Igual ao Fischer: ${fischerSan}! +${pts}`)
       startExplain(fenBefore, fischerUci, undefined, undefined, 'good')

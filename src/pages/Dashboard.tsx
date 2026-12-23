@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { todayKey } from '../lib/date'
-import { emptyDaily, trainingStreak, update, useStore, type State } from '../lib/store'
+import { emptyDaily, streakInfo, update, useStore, type State } from '../lib/store'
+import { WeekStrip } from '../components/WeekStrip'
 import { PHASES, THINKING_CHECKLIST, dailyTasks, phaseFor } from '../data/plan'
 import { PATTERN_THEMES, themeName } from '../data/themes'
 import { levelByNumber } from '../lib/botLevels'
@@ -26,7 +27,8 @@ export default function Dashboard() {
   const nextLesson = course?.LESSONS.find((l) => !s.aulas[l.id]?.done)
   const tasks = dailyTasks(profile.dailyMinutes, profile.rating, { courseDone: !!course && !nextLesson })
   const done = tasks.filter((t) => (today[t.key] ?? 0) >= t.target).length
-  const streak = trainingStreak(s)
+  const week = streakInfo(s)
+  const streak = week.streak
   const [editing, setEditing] = useState(false)
   const [newRating, setNewRating] = useState(String(profile.rating))
   const sync = useSync()
@@ -67,8 +69,8 @@ export default function Dashboard() {
           <h1>{profile.name ? `Olá, ${profile.name}!` : 'Olá!'}</h1>
           <p className="muted">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
-        <div className="streak" title="Dias seguidos treinando">
-          <Icon name="fogo" size={18} /> <strong>{streak}</strong> {streak === 1 ? 'dia seguido' : 'dias seguidos'}
+        <div className="streak" title="Sequência de treino (as folgas seguram os dias sem treino)">
+          <Icon name="fogo" size={18} /> <strong>{streak}</strong> {streak === 1 ? 'dia' : 'dias'}
         </div>
       </header>
 
@@ -98,6 +100,8 @@ export default function Dashboard() {
         </section>
       )}
 
+      <WeekStrip info={week} />
+
       {course && nextLesson && (
         <section className="card course-cta">
           <span className="cloud-icon">
@@ -117,6 +121,38 @@ export default function Dashboard() {
           </div>
         </section>
       )}
+
+      <section className="card quick-challenges">
+        <div className="card-head">
+          <h2>Desafios rápidos</h2>
+          <Link className="link-btn" to="/desafios">
+            Ver todos
+          </Link>
+        </div>
+        <div className="qc-list">
+          <Link className="qc" to="/desafios/capivarada">
+            <Icon name="escudo" size={22} />
+            <span>
+              <strong>Capivarada</strong>
+              <span className="muted small">{s.desafios.capivarada?.total ? `${s.desafios.capivarada.ok}/${s.desafios.capivarada.total} certos` : 'ache o lance seguro'}</span>
+            </span>
+          </Link>
+          <Link className="qc" to="/desafios/corrida">
+            <Icon name="cronometro" size={22} />
+            <span>
+              <strong>Corrida</strong>
+              <span className="muted small">{s.desafios.corrida?.best ? `recorde ${s.desafios.corrida.best}` : '3 minutos'}</span>
+            </span>
+          </Link>
+          <Link className="qc" to="/desafios/visao">
+            <Icon name="alvo" size={22} />
+            <span>
+              <strong>Visão</strong>
+              <span className="muted small">{s.desafios['visao-w']?.best ? `recorde ${s.desafios['visao-w'].best}` : '30 segundos'}</span>
+            </span>
+          </Link>
+        </div>
+      </section>
 
       <InstallCard />
 
@@ -249,6 +285,9 @@ export default function Dashboard() {
             ))}
           </ol>
           <div className="actions">
+            <Link className="btn ghost" to="/desafios/capivarada">
+              <Icon name="escudo" size={18} /> Treinar a checagem
+            </Link>
             <Link className="btn ghost" to="/calculo">
               <Icon name="calculo" size={18} /> Treinar cálculo
             </Link>

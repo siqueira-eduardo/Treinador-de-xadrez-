@@ -8,6 +8,7 @@ import { engine } from '../lib/engine'
 import { useJudge } from '../lib/judge'
 import { useLineView } from '../lib/lineview'
 import { resultBadge } from '../lib/resultBadge'
+import { feedbackBad, feedbackOk } from '../lib/feedback'
 
 export type ExerciseSpec = {
   fen: string
@@ -101,6 +102,7 @@ export function Exercise({
 
   function complete(kind: 'solved' | 'shown') {
     setStatus(kind)
+    if (kind === 'solved') feedbackOk()
     if (doneRef.current) return
     doneRef.current = true
     onDone?.(kind === 'solved' && !helped.current)
@@ -135,6 +137,7 @@ export function Exercise({
   }
 
   function missed(san: string) {
+    feedbackBad()
     helped.current = true
     wrongs.current += 1
     setMsg({

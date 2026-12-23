@@ -27,6 +27,8 @@ export type DailyStats = {
   calc?: number
   /** aulas do curso concluídas */
   lessons?: number
+  /** rodadas dos Desafios (corrida, sobrevivência, capivarada, visão) */
+  desafios?: number
 }
 
 export type ThemeStat = { a: number; s: number }
@@ -95,12 +97,20 @@ export type State = {
   calc: Record<string, CalcProgress>
   /** Curso "Aulas": progresso por aula */
   aulas: Record<string, AulaProgress>
+  /** Desafios: recordes por modo ('corrida', 'sobrevivencia', 'capivarada', 'visao-w', 'visao-b') */
+  desafios: Record<string, ChallengeProgress>
 }
 
 export type FischerProgress = { best: number; plays: number; last: number }
 export type CalcProgress = { ok: number; total: number; streak: number; best: number }
 /** best = exercícios resolvidos sozinho (melhor vez); total = exercícios da aula */
 export type AulaProgress = { done: boolean; best: number; total: number; date: string }
+/** best = recorde (pontos, ou maior sequência na capivarada); last = última rodada */
+export type ChallengeProgress = { best: number; plays: number; ok: number; total: number; streak: number; last: number; lastAt: string }
+
+export function emptyChallenge(): ChallengeProgress {
+  return { best: 0, plays: 0, ok: 0, total: 0, streak: 0, last: 0, lastAt: '' }
+}
 
 const KEY = 'treinador-xadrez-v1'
 
@@ -121,6 +131,7 @@ function initial(): State {
     fischer: {},
     calc: {},
     aulas: {},
+    desafios: {},
   }
 }
 
@@ -167,7 +178,7 @@ export function replaceState(next: State) {
 
 export function normalize(parsed: Partial<State>): State {
   const base = initial()
-  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {}, fischer: parsed.fischer ?? {}, calc: parsed.calc ?? {}, aulas: parsed.aulas ?? {} } as State
+  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {}, fischer: parsed.fischer ?? {}, calc: parsed.calc ?? {}, aulas: parsed.aulas ?? {}, desafios: parsed.desafios ?? {} } as State
 }
 
 export function subscribe(l: () => void) {
@@ -180,7 +191,7 @@ export function useStore<T>(selector: (s: State) => T): T {
 }
 
 export function emptyDaily(): DailyStats {
-  return { puzzles: 0, puzzlesOk: 0, games: 0, analyses: 0, endgames: 0, openings: 0, mistakes: 0, calc: 0, lessons: 0 }
+  return { puzzles: 0, puzzlesOk: 0, games: 0, analyses: 0, endgames: 0, openings: 0, mistakes: 0, calc: 0, lessons: 0, desafios: 0 }
 }
 
 export function bumpDaily(draft: State, key: keyof DailyStats, n = 1) {
@@ -190,20 +201,69 @@ export function bumpDaily(draft: State, key: keyof DailyStats, n = 1) {
   draft.daily[k] = d
 }
 
-/** Dias seguidos com algum treino (contando hoje ou ontem como ponto de partida). */
+/** Houve algum treino neste dia? */
+export function trainedOn(s: State, k: string): boolean {
+  const d = s.daily[k]
+  return !!d && d.puzzles + d.games + d.analyses + d.endgames + d.openings + d.mistakes + (d.calc ?? 0) + (d.lessons ?? 0) + (d.desafios ?? 0) > 0
+}
+
+/** Cada 7 dias de treino na sequência ganham 1 folga (guarda no máximo 2). */
+export const FOLGA_A_CADA = 7
+export const FOLGAS_MAX = 2
+
+export type DayMark = 'treino' | 'folga' | 'falta' | 'hoje' | 'futuro'
+export type StreakInfo = {
+  /** dias de treino na sequência atual (dias de folga mantêm, mas não somam) */
+  streak: number
+  /** folgas guardadas agora */
+  folgas: number
+  /** dias de treino que faltam para ganhar a próxima folga (0 se já tem o máximo) */
+  nextFolga: number
+  /** situação de cada dia (AAAA-MM-DD) desde o primeiro treino */
+  marks: Record<string, DayMark>
+}
+
+/**
+ * Sequência com "dias de folga" (reserva de emergência): um dia sem treino usa uma folga
+ * guardada e a sequência não zera. Calculada só a partir do histórico diário (que já é sincronizado).
+ */
+export function streakInfo(s: State): StreakInfo {
+  const today = todayKey()
+  const days = Object.keys(s.daily)
+    .filter((k) => k <= today && trainedOn(s, k))
+    .sort()
+  const marks: Record<string, DayMark> = {}
+  let streak = 0
+  let folgas = 0
+  let run = 0 // dias de treino desde a última folga ganha
+  if (days.length) {
+    for (let k = days[0]; k <= today; k = addDays(k, 1)) {
+      if (trainedOn(s, k)) {
+        marks[k] = 'treino'
+        streak++
+        run++
+        if (run >= FOLGA_A_CADA) {
+          run = 0
+          if (folgas < FOLGAS_MAX) folgas++
+        }
+      } else if (k === today) {
+        marks[k] = 'hoje' // ainda dá tempo
+      } else if (streak > 0 && folgas > 0) {
+        folgas--
+        marks[k] = 'folga'
+      } else {
+        marks[k] = 'falta'
+        streak = 0
+        run = 0
+      }
+    }
+  }
+  return { streak, folgas, nextFolga: folgas >= FOLGAS_MAX ? 0 : FOLGA_A_CADA - run, marks }
+}
+
+/** Sequência atual de treino (com as folgas). */
 export function trainingStreak(s: State): number {
-  const active = (k: string) => {
-    const d = s.daily[k]
-    return !!d && d.puzzles + d.games + d.analyses + d.endgames + d.openings + d.mistakes + (d.calc ?? 0) + (d.lessons ?? 0) > 0
-  }
-  let k = todayKey()
-  if (!active(k)) k = addDays(k, -1)
-  let n = 0
-  while (active(k)) {
-    n++
-    k = addDays(k, -1)
-  }
-  return n
+  return streakInfo(s).streak
 }
 
 // Intervalos (em dias) do sistema de repetição espaçada (caixas de Leitner)

@@ -1,6 +1,7 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Chessboard, defaultPieces, type Arrow } from 'react-chessboard'
 import { Chess, type Square } from '../lib/chess'
+import { buzz, play } from '../lib/feedback'
 
 export type BoardMove = { from: Square; to: Square; promotion?: string }
 
@@ -22,6 +23,12 @@ type Props = {
    * conferidos nesta outra posição (a que está na cabeça do aluno). Só toque, sem arrastar.
    */
   logicFen?: string
+  /** toque numa casa (treino de coordenadas): substitui a seleção de peças */
+  onSquareTap?: (square: string) => void
+  /** coordenadas nas bordas (padrão: sim) */
+  notation?: boolean
+  /** som ao mudar a posição (padrão: sim) */
+  sound?: boolean
 }
 
 const PIECE_NAME: Record<string, string> = { K: 'Rei', Q: 'Dama', R: 'Torre', B: 'Bispo', N: 'Cavalo', P: 'Peão' }
@@ -51,7 +58,21 @@ const CHECK: CSSProperties = {
   background: 'radial-gradient(ellipse at center, rgba(255,0,0,0.85) 0%, rgba(231,0,0,0.5) 30%, rgba(169,0,0,0) 75%)',
 }
 
-export function Board({ fen, orientation = 'white', movable = false, onMove, lastMove, arrows, highlights, id, badge, logicFen }: Props) {
+export function Board({
+  fen,
+  orientation = 'white',
+  movable = false,
+  onMove,
+  lastMove,
+  arrows,
+  highlights,
+  id,
+  badge,
+  logicFen,
+  onSquareTap,
+  notation = true,
+  sound = true,
+}: Props) {
   const [selected, setSelected] = useState<Square | null>(null)
   const [promo, setPromo] = useState<{ from: Square; to: Square; color: 'w' | 'b' } | null>(null)
   const posKey = fen + '|' + (logicFen ?? '')
@@ -71,6 +92,23 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
       return new Chess()
     }
   }, [fen, logicFen])
+
+  // som do lance quando a posição muda (não ao abrir a tela, nem ao desfazer um lance errado)
+  const history = useRef<string[]>([])
+  const moveKey = lastMove ? lastMove.join('') : ''
+  useEffect(() => {
+    const h = history.current
+    const prev = h[h.length - 1]
+    h.push(fen)
+    if (h.length > 3) h.shift()
+    if (!sound || prev === undefined || prev === fen || !moveKey) return
+    if (h.length >= 3 && h[h.length - 3] === fen) return
+    const count = (f: string) => f.split(' ')[0].replace(/[^a-z]/gi, '').length
+    const captured = count(fen) < count(prev)
+    const g = new Chess(fen)
+    const castled = /^(e1g1|e1c1|e8g8|e8c8)$/.test(moveKey) && /k/i.test(g.get(moveKey.slice(2, 4) as Square)?.type ?? '')
+    play(g.inCheck() ? 'check' : captured ? 'capture' : castled ? 'castle' : 'move')
+  }, [fen, moveKey, sound])
 
   const turn = game.turn()
   const canMoveSide = (c: 'w' | 'b') => movable === 'both' || movable === c
@@ -113,10 +151,16 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
       return false
     }
     setSelected(null)
-    return onMove({ from, to })
+    const ok = onMove({ from, to })
+    if (ok) buzz(8)
+    return ok
   }
 
   function onSquareClick(square: Square) {
+    if (onSquareTap) {
+      onSquareTap(square)
+      return
+    }
     if (!movable || promo) return
     if (selected && selected !== square) {
       if (targets.some((t) => t.to === square)) {
@@ -147,6 +191,7 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
           darkSquareNotationStyle: NOTATION_DARK,
           alphaNotationStyle: NOTATION_ALPHA,
           numericNotationStyle: NOTATION_NUM,
+          showNotation: notation,
           boardStyle: { borderRadius: 6, boxShadow: '0 6px 24px rgba(0,0,0,.35)' },
           canDragPiece: ({ piece }) => {
             const c = piece.pieceType[0] as 'w' | 'b'
@@ -177,7 +222,7 @@ export function Board({ fen, orientation = 'white', movable = false, onMove, las
                     const m = { from: promo.from, to: promo.to, promotion: p }
                     setPromo(null)
                     setSelected(null)
-                    onMove?.(m)
+                    if (onMove?.(m)) buzz(8)
                   }}
                 >
                   {promoPiece(promo.color, p)}

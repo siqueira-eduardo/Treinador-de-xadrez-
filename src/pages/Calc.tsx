@@ -12,6 +12,7 @@ import { loadPuzzles, pickPuzzle, type Puzzle } from '../lib/puzzles'
 import { bumpDaily, update, useStore } from '../lib/store'
 import { useTopOnMount } from '../lib/ui'
 import { BackButton } from '../components/BackButton'
+import { feedbackBad, feedbackOk } from '../lib/feedback'
 
 type Level = 2 | 3 | 4
 
@@ -187,6 +188,8 @@ function Drill({ level, all, onBack }: { level: Level; all: Puzzle[]; onBack: ()
     const o: Outcome = ok ? { kind: 'ok', peeked } : firstWrong % 2 === 0 ? { kind: 'mine', i: firstWrong, peeked } : { kind: 'theirs', i: firstWrong, peeked }
     setOutcome(o)
     const good = ok && !peeked
+    if (good) feedbackOk()
+    else if (!ok) feedbackBad()
     update((d) => {
       const p = d.calc[level] ?? { ok: 0, total: 0, streak: 0, best: 0 }
       p.total += 1

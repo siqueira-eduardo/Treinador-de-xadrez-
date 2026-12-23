@@ -3152,3 +3152,441 @@ h2.h3 {
     font-size: max(16px, 1em);
   }
 }
+
+/* ───── Comemoração (confete) ───── */
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+  overflow: hidden;
+}
+.confetti span {
+  position: absolute;
+  top: -16px;
+  border-radius: 2px;
+  animation: confetti-fall linear forwards;
+}
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* ───── Desafios ───── */
+.challenge-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.challenge-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: var(--text);
+  transition:
+    border-color 0.15s,
+    transform 0.05s;
+}
+.challenge-card:active {
+  transform: translateY(1px);
+}
+@media (hover: hover) {
+  .challenge-card:hover {
+    border-color: var(--gold);
+  }
+}
+.ch-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--card-2);
+  color: var(--gold);
+}
+.ch-capivarada .ch-icon {
+  color: var(--green);
+}
+.ch-sobrevivencia .ch-icon {
+  color: var(--red);
+}
+.ch-visao .ch-icon {
+  color: var(--blue);
+}
+.ch-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.ch-body strong {
+  font-size: 1.08rem;
+}
+.ch-desc {
+  line-height: 1.4;
+}
+.ch-stat {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+.ch-stat.new {
+  color: var(--green);
+}
+.ch-go {
+  color: var(--muted);
+}
+
+.rush-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  max-width: min(640px, calc(100vh - 120px));
+  width: 100%;
+  margin: 0 auto;
+}
+.rush-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.rush-clock.low {
+  color: var(--red);
+  animation: rush-pulse 1s ease-in-out infinite;
+}
+@keyframes rush-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.rush-lives {
+  display: inline-flex;
+  gap: 4px;
+  color: var(--muted);
+}
+.rush-lives .icon.on {
+  color: var(--red);
+  fill: var(--red);
+}
+.rush-score {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.rush-score strong {
+  font-size: 1.35rem;
+  color: var(--text);
+}
+.rush-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.rush-combo-n {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--gold);
+  min-width: 1.2em;
+  text-align: right;
+}
+.rush-combo-bar {
+  width: 56px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--card-2);
+  overflow: hidden;
+}
+.rush-combo-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.2s;
+}
+.rush-board {
+  position: relative;
+}
+.rush-toast {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  z-index: 6;
+  padding: 6px 16px;
+  border-radius: 99px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fff;
+  pointer-events: none;
+  animation: rush-toast 0.9s ease-out forwards;
+}
+.rush-toast.ok {
+  background: rgba(98, 153, 36, 0.92);
+}
+.rush-toast.bad {
+  background: rgba(200, 60, 40, 0.92);
+}
+@keyframes rush-toast {
+  0% {
+    transform: translate(-50%, 10px) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, 0) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -40px) scale(1);
+    opacity: 0;
+  }
+}
+.rush-intro,
+.rush-over {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rush-intro .idea-list {
+  margin: 0;
+}
+.rush-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--card-2);
+  color: var(--gold);
+}
+.rush-over,
+.rush-intro.record {
+  text-align: center;
+  align-items: center;
+}
+.rush-intro.record .field,
+.rush-intro.record .toggle {
+  text-align: left;
+  align-self: stretch;
+}
+.rush-over.record,
+.rush-intro.record {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold) inset;
+}
+.rush-over.record .label,
+.rush-intro.record .label {
+  color: var(--gold);
+}
+.rush-big {
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.rush-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+.rush-stats div {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--card-2);
+}
+.rush-stats strong {
+  font-size: 1.3rem;
+}
+.rush-stats span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.rush-misses {
+  width: 100%;
+  text-align: left;
+}
+.rush-misses ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+.rush-actions {
+  align-items: center;
+}
+.rush-over .actions {
+  justify-content: center;
+}
+.board-placeholder {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 6px;
+  background: repeating-conic-gradient(#3a3a33 0 25%, #2f2f29 0 50%) 0 0 / 25% 25%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-weight: 600;
+}
+.bc-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.btn.bc-option {
+  min-height: 52px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  border-left: 6px solid;
+  background: var(--card-2);
+}
+.vision-target {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+
+/* ───── Sequência da semana (com folgas) ───── */
+.week-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.wd-letter {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.wd.today .wd-letter {
+  color: var(--text);
+}
+.wd-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--card-2);
+  border: 2px solid transparent;
+}
+.wd.treino .wd-dot {
+  background: rgba(232, 145, 58, 0.18);
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.wd.folga .wd-dot {
+  background: rgba(111, 176, 216, 0.16);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.wd.hoje .wd-dot {
+  border: 2px dashed var(--muted);
+}
+.wd.falta .wd-dot {
+  opacity: 0.6;
+}
+.week-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 220px;
+}
+.week-folgas {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.week-folgas .icon {
+  color: var(--line);
+}
+.week-folgas .icon.on {
+  color: var(--blue);
+}
+@media (max-width: 420px) {
+  .week-days {
+    grid-template-columns: repeat(7, 1fr);
+    width: 100%;
+  }
+  .wd-dot {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* atalhos dos desafios no Painel */
+.qc-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.qc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--card-2);
+  color: var(--text);
+  text-decoration: none;
+  min-height: 44px;
+}
+.qc > .icon {
+  color: var(--gold);
+}
+.qc > span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+@media (max-width: 380px) {
+  .qc-list {
+    grid-template-columns: 1fr;
+  }
+  .qc {
+    flex-direction: row;
+    align-items: center;
+  }
+}

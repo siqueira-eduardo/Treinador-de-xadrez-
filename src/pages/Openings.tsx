@@ -13,6 +13,7 @@ import { useJudge } from '../lib/judge'
 import { useLineView } from '../lib/lineview'
 import { BackButton } from '../components/BackButton'
 import { resultBadge } from '../lib/resultBadge'
+import { buzz, celebrate, feedbackBad, play } from '../lib/feedback'
 
 type Mode = 'aula' | 'treinar'
 
@@ -275,6 +276,7 @@ function LessonMode({ line, lesson, notes, built, onTrain }: { line: OpeningLine
       lines.close()
       setPly(ply + 1)
       setFeedback({ kind: 'ok', text: wrongs || hint ? 'Isso! Agora você sabe por quê:' : 'Isso! Você achou sozinho.' })
+      buzz(15)
       setScore((s) => ({ alone: s.alone + (wrongs || hint ? 0 : 1), asked: s.asked + 1 }))
       setWrongSq(null)
       return true
@@ -285,6 +287,7 @@ function LessonMode({ line, lesson, notes, built, onTrain }: { line: OpeningLine
     setWrongSq(m.to)
     setShownFen(test.fen())
     setFeedback({ kind: 'wrong', text: n >= 2 ? `Não é ${mv.san}. A seta verde mostra o lance certo.` : `${mv.san} não é o lance desta aula. Tente de novo.` })
+    feedbackBad()
     if (hint < 1) setHint(1)
     judge(fen, mv.from + mv.to + (mv.promotion ?? ''), expected.uci)
     timers.current.push(
@@ -551,6 +554,10 @@ function TrainMode({
       d.openings[line.id] = p
       bumpDaily(d, 'openings')
     })
+    if (fails === 0) {
+      play('record')
+      celebrate(50)
+    }
   }, [line, fails, finished])
 
   function onMove(m: BoardMove): boolean {

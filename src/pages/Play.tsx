@@ -10,6 +10,7 @@ import { engine, lineToCp } from '../lib/engine'
 import { bumpDaily, update, useStore, type GameRecord } from '../lib/store'
 import { THINKING_CHECKLIST } from '../data/plan'
 import { useTopOnMount, useWakeLock } from '../lib/ui'
+import { celebrate, play } from '../lib/feedback'
 
 type Phase = 'setup' | 'playing'
 type Result = { result: GameRecord['result']; reason: string }
@@ -217,6 +218,10 @@ function Game({
 
   function endGame(r: Result) {
     setResult(r)
+    if (!savedRef.current && r.result === 'win') {
+      play('record')
+      celebrate()
+    }
     if (savedRef.current) return
     savedRef.current = true
     const g = gameRef.current
