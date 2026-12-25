@@ -37,8 +37,8 @@ export function WeekStrip({ info }: { info: StreakInfo }) {
           {folgas} {folgas === 1 ? 'folga guardada' : 'folgas guardadas'}
         </span>
         <span className="muted small">
-          A cada {FOLGA_A_CADA} dias de treino você ganha 1 folga (até {FOLGAS_MAX}). Se faltar um dia, ela segura a sequência.
-          {nextFolga > 0 && streak > 0 ? ` Próxima folga em ${nextFolga} ${nextFolga === 1 ? 'dia' : 'dias'} de treino.` : ''}
+          {FOLGA_A_CADA} dias de treino valem 1 folga (guarda até {FOLGAS_MAX}): ela segura a sequência num dia sem treino.
+          {nextFolga > 0 && streak > 0 ? ` Faltam ${nextFolga}.` : ''}
         </span>
       </div>
     </section>

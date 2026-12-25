@@ -44,13 +44,13 @@ Muitas fontes são blogs e páginas de produto. Onde a evidência é fraca, isso
 2. **Sequência com folgas** e a faixa da semana no Painel.
 3. **Som, vibração e comemoração** em todas as telas de treino.
 
-## Ideias para as próximas versões
+## Segunda rodada (também já no app)
 
-- **Converter a vantagem** (Aimchess): jogar contra o bot a partir de posições ganhas das suas partidas que terminaram sem vitória.
-- **Raio-X das suas partidas** (Lichess Insights): erros por fase (abertura, meio-jogo, final) e por tipo de peça entregue.
-- **Mini partidas** (Duolingo): jogar finais e ataques de mate a partir de posições prontas, logo depois de cada aula.
-- **Ciclos Woodpecker**: um conjunto fixo de 50 puzzles do seu nível, refeito em ciclos cada vez mais rápidos.
-- **Caminho visual do curso**, no estilo da trilha do Duolingo.
+- **Converter a vantagem** (Aimchess): jogar contra o computador a partir de posições ganhas, das suas partidas analisadas (vitórias que escaparam) e do fim de puzzles já resolvidos.
+- **Raio-X das suas partidas** (Lichess Insights): precisão, erros por fase e por peça, vitórias que escaparam.
+- **Mini partidas** (Duolingo): no fim de cada aula, o tema jogado contra o computador, que defende de verdade.
+- **Ciclos Woodpecker**: um conjunto fixo de 24 puzzles do seu nível, refeito em ciclos cada vez mais rápidos.
+- **Trilha visual do curso**: as aulas como casas de tabuleiro ligadas por saltos de cavalo, com o "Professor Peão" como mascote.
 
 ## Fontes
 

@@ -183,7 +183,7 @@ export function BlunderCheck() {
           <BackButton label="Desafios" to="/desafios" />
           <h1>Capivarada</h1>
           <p className="muted keep">
-            {prog.total ? `Acertos ${prog.ok}/${prog.total} (${pct}%) · sequência ${prog.streak} · recorde ${prog.best}` : 'Ache o lance seguro antes de jogar'}
+            {prog.total ? `${prog.ok} de ${prog.total} certos (${pct}%), sequência ${prog.streak}, recorde ${prog.best}` : 'Ache o lance seguro antes de jogar'}
           </p>
         </div>
       </header>

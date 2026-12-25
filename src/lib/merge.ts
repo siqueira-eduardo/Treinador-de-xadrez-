@@ -101,6 +101,28 @@ export function mergeStates(localIn: State, remoteIn: State): State {
     }
   }
 
+  // Raio-X: une as partidas analisadas nos dois aparelhos (fica a análise mais recente)
+  const insights = { ...(older.insights ?? {}) }
+  for (const [k, v] of Object.entries(newer.insights ?? {})) if (!insights[k] || v.date >= insights[k].date) insights[k] = v
+
+  // Ciclos: vale o conjunto com mais ciclos feitos (ou, empatado, o mais avançado)
+  const ca = a.ciclos
+  const cb = b.ciclos
+  const ciclos =
+    !ca || !cb
+      ? (ca ?? cb ?? null)
+      : ca.createdAt !== cb.createdAt
+        ? ca.createdAt > cb.createdAt
+          ? ca
+          : cb
+        : ca.runs.length !== cb.runs.length
+          ? ca.runs.length > cb.runs.length
+            ? ca
+            : cb
+          : ca.idx >= cb.idx
+            ? ca
+            : cb
+
   const ratingMap = new Map<string, { date: string; rating: number }>()
   for (const r of [...older.ratingLog, ...newer.ratingLog]) ratingMap.set(r.date, r)
   const ratingLog = [...ratingMap.values()].sort((x, y) => x.date.localeCompare(y.date))
@@ -126,6 +148,8 @@ export function mergeStates(localIn: State, remoteIn: State): State {
     calc,
     aulas,
     desafios,
+    insights,
+    ciclos,
   }
 }
 

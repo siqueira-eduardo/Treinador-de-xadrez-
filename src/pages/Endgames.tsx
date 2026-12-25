@@ -236,7 +236,7 @@ function Lesson({ lesson, onBack, onNext }: { lesson: EndgameLesson; onBack: () 
               {lesson.goal === 'draw' ? ` — sobreviva ${lesson.maxMoves} lances` : ` em até ${lesson.maxMoves} lances`}
             </div>
             <div className="turn-line">
-              <span className={'turn-dot ' + me} /> Você joga de <strong>{sideName(me)}</strong> · lances: {movesUsed}/{lesson.maxMoves}
+              <span className={'turn-dot ' + me} /> Você joga de <strong>{sideName(me)}</strong>, lance {movesUsed} de {lesson.maxMoves}
             </div>
             {status === 'thinking' && <p className="muted">O motor está pensando…</p>}
             {status === 'playing' && inCheck && <p className="warn-text">Você está em xeque!</p>}

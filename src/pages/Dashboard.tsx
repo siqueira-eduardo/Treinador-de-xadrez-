@@ -74,34 +74,6 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {sync.ready && !sync.userId && !hideCloud && (
-        <section className="card cloud-hint">
-          <span className="cloud-icon">
-            <Icon name="nuvem" size={28} />
-          </span>
-          <div className="cloud-text">
-            <strong>Salve seu progresso na nuvem</strong>
-            <span className="muted small">Crie uma conta grátis para não perder nada e treinar no celular e no computador.</span>
-          </div>
-          <div className="actions">
-            <Link className="btn primary" to="/conta?modo=criar">
-              Criar conta / entrar
-            </Link>
-            <button
-              className="link-btn"
-              onClick={() => {
-                localStorage.setItem(CLOUD_HINT_KEY, '1')
-                setHideCloud(true)
-              }}
-            >
-              Agora não
-            </button>
-          </div>
-        </section>
-      )}
-
-      <WeekStrip info={week} />
-
       {course && nextLesson && (
         <section className="card course-cta">
           <span className="cloud-icon">
@@ -109,7 +81,7 @@ export default function Dashboard() {
           </span>
           <div className="cloud-text">
             <span className="label">
-              {lessonsDone ? 'Continue o curso' : 'Comece o curso'} · aula {course.LESSONS.indexOf(nextLesson) + 1} de {course.LESSONS.length}
+              {lessonsDone ? 'Continue o curso' : 'Comece o curso'}, aula {course.LESSONS.indexOf(nextLesson) + 1} de {course.LESSONS.length}
             </span>
             <strong>{nextLesson.title}</strong>
             <span className="muted small">{nextLesson.short}</span>
@@ -121,6 +93,8 @@ export default function Dashboard() {
           </div>
         </section>
       )}
+
+      <WeekStrip info={week} />
 
       <section className="card quick-challenges">
         <div className="card-head">
@@ -153,8 +127,6 @@ export default function Dashboard() {
           </Link>
         </div>
       </section>
-
-      <InstallCard />
 
       <section className="card goal-card">
         <div className="goal-top">
@@ -226,7 +198,12 @@ export default function Dashboard() {
         </section>
 
         <section className="card">
-          <h2>Seus números</h2>
+          <div className="card-head">
+            <h2>Seus números</h2>
+            <Link className="link-btn" to="/raiox">
+              Raio-X das partidas
+            </Link>
+          </div>
           <div className="stats">
             <Stat label="Rating de puzzles" value={s.puzzle.rating} to="/taticas" />
             <Stat
@@ -238,7 +215,7 @@ export default function Dashboard() {
             <Stat
               label="Vitórias contra o bot"
               value={s.games.length ? `${gameStats.win} de ${s.games.length}` : '—'}
-              sub={lastGame ? `${gameStats.draw} empates, ${gameStats.loss} derrotas · última no nível ${levelByNumber(lastGame.level).name}` : 'nenhuma partida ainda'}
+              sub={lastGame ? `${gameStats.draw} empates, ${gameStats.loss} derrotas, última no nível ${levelByNumber(lastGame.level).name}` : 'nenhuma partida ainda'}
               to="/jogar"
             />
           </div>
@@ -248,7 +225,7 @@ export default function Dashboard() {
               <div className="chips">
                 {weak.map((w) => (
                   <Link key={w.theme} className="chip warn" to={`/taticas?tema=${w.theme}`}>
-                    {themeName(w.theme)} · {Math.round(w.rate * 100)}%
+                    {themeName(w.theme)} {Math.round(w.rate * 100)}%
                   </Link>
                 ))}
               </div>
@@ -256,6 +233,34 @@ export default function Dashboard() {
           )}
         </section>
       </div>
+
+      {sync.ready && !sync.userId && !hideCloud && (
+        <section className="card cloud-hint">
+          <span className="cloud-icon">
+            <Icon name="nuvem" size={28} />
+          </span>
+          <div className="cloud-text">
+            <strong>Salve seu progresso na nuvem</strong>
+            <span className="muted small">Crie uma conta grátis para não perder nada e treinar no celular e no computador.</span>
+          </div>
+          <div className="actions">
+            <Link className="btn primary" to="/conta?modo=criar">
+              Criar conta / entrar
+            </Link>
+            <button
+              className="link-btn"
+              onClick={() => {
+                localStorage.setItem(CLOUD_HINT_KEY, '1')
+                setHideCloud(true)
+              }}
+            >
+              Agora não
+            </button>
+          </div>
+        </section>
+      )}
+
+      <InstallCard />
 
       <div className="grid-2">
         <section className="card phase-card">

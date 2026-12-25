@@ -37,6 +37,9 @@ export type IconName =
   | 'coracao'
   | 'escudo'
   | 'folga'
+  | 'ciclo'
+  | 'raiox'
+  | 'converter'
 
 const PATHS: Record<IconName, ReactNode> = {
   // casas de tabuleiro 2×2
@@ -179,6 +182,12 @@ const PATHS: Record<IconName, ReactNode> = {
   escudo: <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6zM8.8 12.2l2.2 2.2 4.4-4.6" />,
   // floco: dia de folga que manteve a sequência
   folga: <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />,
+  // setas em círculo: repetir o conjunto
+  ciclo: <path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.2M4.5 12a7.5 7.5 0 0 1 12.9-5.2M17.6 3.3v3.6H14M6.4 20.7v-3.6H10" />,
+  // barras: raio-x das partidas
+  raiox: <path d="M4.5 19.5h15M7.5 16.5V11M12 16.5V6.5M16.5 16.5v-3.5" />,
+  // coroa: transformar vantagem em vitória
+  converter: <path d="M4.5 17.5h15l1-9-5 3.5L12 6l-3.5 6-5-3.5zM5 20.5h14" />,
   // árvore de variantes
   calculo: (
     <>

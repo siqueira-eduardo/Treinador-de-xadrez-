@@ -1,6 +1,8 @@
 // Curso "Aulas": mapa do curso e o player de cada aula (explicação, exemplo, exercícios e prática).
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { defaultPieces } from 'react-chessboard'
+import { Mascot } from '../components/Mascot'
 import type { Arrow } from 'react-chessboard'
 import { Board } from '../components/Board'
 import { Exercise, type ExerciseSpec } from '../components/Exercise'
@@ -13,6 +15,8 @@ import { THEMES, themeName } from '../data/themes'
 import { LESSONS, MODULES, type DemoStep, type Lesson, type LessonStep, type PracticeStep, type TextStep, type TryStep } from '../data/lessons'
 import { BackButton } from '../components/BackButton'
 import { celebrate, play } from '../lib/feedback'
+import { PlayPosition } from '../components/PlayPosition'
+import { miniFromPuzzle } from '../lib/playSources'
 
 const COLORS: Record<string, string> = {
   g: 'rgba(129,182,76,0.9)',
@@ -76,22 +80,25 @@ function CourseMap() {
       </header>
 
       <section className="card course-hero">
-        <div className="course-count">
-          <span className="label">Seu progresso</span>
-          <strong>
-            {doneCount} de {LESSONS.length} aulas
-          </strong>
+        <Mascot mood={next ? 'happy' : 'cheer'} size={76} />
+        <div className="course-hero-body">
+          <div className="course-count">
+            <span className="label">Seu progresso</span>
+            <strong>
+              {doneCount} de {LESSONS.length} aulas
+            </strong>
+          </div>
+          <div className="lesson-progress" aria-hidden>
+            <span style={{ width: `${(doneCount / LESSONS.length) * 100}%` }} />
+          </div>
+          {next ? (
+            <Link className="btn primary big" to={`/aulas/${next.id}`}>
+              {doneCount ? 'Continuar' : 'Começar'}: {next.title}
+            </Link>
+          ) : (
+            <p className="success-msg">Curso completo! Reveja as aulas quando quiser e siga com os puzzles por tema.</p>
+          )}
         </div>
-        <div className="lesson-progress" aria-hidden>
-          <span style={{ width: `${(doneCount / LESSONS.length) * 100}%` }} />
-        </div>
-        {next ? (
-          <Link className="btn primary big" to={`/aulas/${next.id}`}>
-            {doneCount ? 'Continuar' : 'Começar'}: {next.title}
-          </Link>
-        ) : (
-          <p className="success-msg">Curso completo! Reveja as aulas quando quiser — e siga com os puzzles por tema.</p>
-        )}
       </section>
 
       {MODULES.map((m) => {
@@ -108,28 +115,7 @@ function CourseMap() {
             <p className="muted small">
               Rating {m.range}. {m.desc}
             </p>
-            <div className="course-list">
-              {list.map((l) => {
-                const p = aulas[l.id]
-                const n = LESSONS.indexOf(l) + 1
-                return (
-                  <Link key={l.id} to={`/aulas/${l.id}`} className={'course-item' + (p?.done ? ' done' : '') + (l === next ? ' next' : '')}>
-                    <span className="ci-num" aria-hidden>
-                      {p?.done ? <Icon name="check" size={18} /> : n}
-                    </span>
-                    <span className="ci-body">
-                      <strong>{l.title}</strong>
-                      <span className="muted small">{l.short}</span>
-                    </span>
-                    {l === next ? (
-                      <span className="tag new">Próxima</span>
-                    ) : (
-                      p?.done && p.total > 0 && <span className="ci-score">{`${p.best}/${p.total}`}</span>
-                    )}
-                  </Link>
-                )
-              })}
-            </div>
+            <Trail list={list} next={next} />
           </section>
         )
       })}
@@ -147,6 +133,78 @@ function CourseMap() {
   )
 }
 
+/* ───────────── Trilha do cavalo ───────────── */
+
+// As aulas são casas de tabuleiro; o caminho desce em saltos de cavalo (linhas em L).
+const TRAIL_W = 300
+const NODE = 64
+const ROW = 104
+const COLS = [0, 2, 3, 1]
+const KNIGHT = defaultPieces.wN
+
+function Trail({ list, next }: { list: Lesson[]; next?: Lesson }) {
+  const aulas = useStore((s) => s.aulas)
+  const step = (TRAIL_W - NODE) / 3
+  const pts = list.map((l) => {
+    const g = LESSONS.indexOf(l)
+    const col = COLS[g % COLS.length]
+    return { l, g, col, x: col * step, y: list.indexOf(l) * ROW }
+  })
+  const height = (list.length - 1) * ROW + NODE + 8
+  return (
+    <div className="trail" style={{ width: TRAIL_W, height }}>
+      <svg className="trail-lines" width={TRAIL_W} height={height} aria-hidden>
+        {pts.slice(0, -1).map((a, i) => {
+          const b = pts[i + 1]
+          const ax = a.x + NODE / 2
+          const bx = b.x + NODE / 2
+          // desce, atravessa pelo vão entre as fileiras e desce até a próxima casa (o salto do cavalo)
+          const mid = a.y + NODE + (ROW - NODE) / 2
+          const d = `M${ax} ${a.y + NODE + 4} V${mid} H${bx} V${b.y - 4}`
+          return <path key={a.l.id} d={d} className={aulas[a.l.id]?.done ? 'done' : ''} />
+        })}
+      </svg>
+      <ol className="trail-nodes">
+        {pts.map(({ l, g, col, x, y }) => {
+          const p = aulas[l.id]
+          const state = p?.done ? 'done' : l === next ? 'next' : 'todo'
+          const light = (Math.round(y / ROW) + col) % 2 === 0
+          const right = col <= 1
+          return (
+            <li key={l.id} className={'tnode ' + state} style={{ left: x, top: y }}>
+              <Link
+                to={`/aulas/${l.id}`}
+                className={'ttile' + (light ? ' light' : ' dark')}
+                aria-label={`Aula ${g + 1}: ${l.title}${state === 'done' ? ', concluída' : state === 'next' ? ', próxima aula' : ''}`}
+              >
+                {state === 'next' ? (
+                  <span className="tpiece" aria-hidden>
+                    <KNIGHT svgStyle={{ width: '100%', height: '100%' }} />
+                  </span>
+                ) : (
+                  <span className="tnum" aria-hidden>
+                    {g + 1}
+                  </span>
+                )}
+                {state === 'done' && (
+                  <span className="tcheck" aria-hidden>
+                    <Icon name="check" size={14} />
+                  </span>
+                )}
+              </Link>
+              <div className={'tlabel ' + (right ? 'right' : 'left')} style={right ? { left: NODE + 12, width: TRAIL_W - x - NODE - 12 } : { right: NODE + 12, width: x - 12 }}>
+                <strong>{l.title}</strong>
+                {state === 'next' && <span className="muted small">Próxima aula</span>}
+                {state === 'done' && p && p.total > 0 && <span className="muted small">{`${p.best} de ${p.total} sozinho`}</span>}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+
 /* ───────────── Player da aula ───────────── */
 
 function Player({ lesson }: { lesson: Lesson }) {
@@ -156,6 +214,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   const steps = lesson.steps
   const [idx, setIdx] = useState(-1) // -1 = abertura, steps.length = resumo
   const [result, setResult] = useState<{ ok: number; total: number } | null>(null)
+  const [mini, setMini] = useState(false)
   const scores = useRef<Record<number, [number, number]>>({})
   const saved = useRef(false)
   const [resumeAt, setResumeAt] = useState(() => {
@@ -206,8 +265,8 @@ function Player({ lesson }: { lesson: Lesson }) {
           <BackButton label="Todas as aulas" to="/aulas" />
           <h1>{lesson.title}</h1>
           <p className="muted keep">
-            Aula {n + 1} de {LESSONS.length} · {module?.title.split(' — ')[0]}
-            {st ? ` · ${KIND[st.kind]}` : ''}
+            Aula {n + 1} de {LESSONS.length}, {module?.title.split(' — ')[0].toLowerCase()}
+            {st ? `: ${KIND[st.kind].toLowerCase()}` : ''}
           </p>
         </div>
       </header>
@@ -267,15 +326,31 @@ function Player({ lesson }: { lesson: Lesson }) {
         />
       )}
 
-      {idx >= steps.length && (
+      {idx >= steps.length && mini && <LessonMini lesson={lesson} onExit={() => setMini(false)} />}
+
+      {idx >= steps.length && !mini && (
         <div className="lesson-solo">
           <div className="card aula-card status-card solved">
-            <div className="result ok">✓ Aula concluída!</div>
+            <div className="lesson-done-head">
+              <Mascot mood="cheer" size={64} />
+              <div className="result ok">Aula concluída!</div>
+            </div>
             {result && result.total > 0 && (
               <p>
                 Nos exercícios, você acertou sozinho <strong>{result.ok}</strong> de {result.total}.
                 {result.ok < result.total && ' Os puzzles que você errou entram na sua revisão (Táticas → Meus erros).'}
               </p>
+            )}
+            {miniTheme(lesson) && (
+              <div className="mini-cta">
+                <div>
+                  <strong>Mini partida</strong>
+                  <span className="muted small">Use o tema da aula jogando contra o computador, sem roteiro: ele defende de verdade.</span>
+                </div>
+                <button className="btn primary" onClick={() => setMini(true)}>
+                  Jogar
+                </button>
+              </div>
             )}
             <h3 className="lesson-sub">Lembre-se</h3>
             <ul className="idea-list">
@@ -425,7 +500,7 @@ function DemoView({ st, onNext, onBack }: { st: DemoStep; onNext: () => void; on
       <div className="side-col">
         <div className="card aula-card">
           <div className="label">
-            Exemplo · lance {k} de {total}
+            Exemplo, lance {k} de {total}
           </div>
           <h2 className="step-title">{st.title}</h2>
           {k === 0 ? (
@@ -554,7 +629,7 @@ function PracticeView({ st, module, onFinish }: { st: PracticeStep; module: numb
       <Exercise
         key={p.id}
         spec={{ fen: p.fen, pre: p.moves[0], moves: p.moves.slice(1), hint: THEMES[st.theme] ? `${themeName(st.theme)}: ${THEMES[st.theme].desc}` : undefined }}
-        title={`${st.title} · ${k + 1} de ${picks.length}`}
+        title={`${st.title} (${k + 1} de ${picks.length})`}
         prompt={k === 0 ? st.intro : 'Encontre o melhor lance.'}
         onDone={(ok) => {
           setResults((r) => [...r, ok])
@@ -579,6 +654,80 @@ function PracticeView({ st, module, onFinish }: { st: PracticeStep; module: numb
           </button>
         )}
       </div>
+    </>
+  )
+}
+
+/* ───────────── Mini partida (fim da aula) ───────────── */
+
+function miniTheme(lesson: Lesson): string | null {
+  const p = [...lesson.steps].reverse().find((x): x is PracticeStep => x.kind === 'practice')
+  return p?.theme ?? null
+}
+
+function pickMini(pool: Puzzle[], lesson: Lesson, seen: Set<string>) {
+  const theme = miniTheme(lesson)
+  if (!theme) return null
+  const target = Math.max(450, Math.min(1400, getState().puzzle.rating - 150))
+  for (let i = 0; i < 12; i++) {
+    const p = pickPuzzle(pool, target, { theme, seen, spread: 150 })
+    if (!p) break
+    seen.add(p.id)
+    const m = miniFromPuzzle(p)
+    if (m) return { ...m, key: p.id }
+  }
+  return null
+}
+
+function LessonMini({ lesson, onExit }: { lesson: Lesson; onExit: () => void }) {
+  const [all, setAll] = useState<Puzzle[] | null>(null)
+  const [spec, setSpec] = useState<ReturnType<typeof pickMini>>(null)
+  const [err, setErr] = useState('')
+  const seen = useRef(new Set<string>())
+  useEffect(() => {
+    loadPuzzles().then(
+      (pool) => {
+        setAll(pool)
+        setSpec(pickMini(pool, lesson, seen.current))
+      },
+      () => setErr('Não foi possível carregar as posições.'),
+    )
+  }, [lesson])
+  const another = () => all && setSpec(pickMini(all, lesson, seen.current))
+  return (
+    <>
+      {!spec ? (
+        <div className="lesson-solo">
+          <div className="card">{err || (all ? 'Não achei uma posição deste tema agora.' : 'Preparando a posição…')}</div>
+        </div>
+      ) : (
+        <PlayPosition
+          key={spec.key}
+          fen={spec.fen}
+          goal={spec.goal}
+          title="Mini partida"
+          intro={`Tema: ${lesson.title.toLowerCase()}. O computador defende de verdade: qualquer caminho que cumpra a meta vale.`}
+          onDone={() => update((d) => bumpDaily(d, 'desafios'))}
+          next={
+            <>
+              <button className="btn primary" onClick={another}>
+                Outra mini partida
+              </button>
+              <button className="btn ghost" onClick={onExit}>
+                Voltar ao resumo
+              </button>
+            </>
+          }
+          id="mini"
+        />
+      )}
+      {spec && (
+        <div className="actions">
+          <button className="link-btn" onClick={onExit}>
+            Voltar ao resumo da aula
+          </button>
+        </div>
+      )}
     </>
   )
 }

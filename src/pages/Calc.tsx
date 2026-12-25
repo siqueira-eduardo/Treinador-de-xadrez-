@@ -72,7 +72,7 @@ export default function Calc() {
                 <span className="cl-body">
                   <strong>{l.title}</strong>
                   <span className="muted small">{l.text}</span>
-                  <span className="small cl-stat">{p ? `${p.ok} de ${p.total} certos · melhor sequência: ${p.best}` : 'Ainda não treinado'}</span>
+                  <span className="small cl-stat">{p ? `${p.ok} de ${p.total} certos, melhor sequência ${p.best}` : 'Ainda não treinado'}</span>
                 </span>
                 <Icon name="proximo" />
               </button>

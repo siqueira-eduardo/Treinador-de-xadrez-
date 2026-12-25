@@ -1,1 +1,0 @@
-import{p as e,v as t}from"./index-DDz6nqkm.js";var n=t();function r(t,r){return t?{square:t,node:(0,n.jsx)(`span`,{className:`cls-icon `+(r?`res-ok`:`res-bad`),children:(0,n.jsx)(e,{name:r?`check`:`fechar`,size:14})})}:null}export{r as t};

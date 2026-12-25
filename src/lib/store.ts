@@ -1,6 +1,7 @@
 // Estado persistente do treinador (salvo no localStorage do navegador).
 import { useSyncExternalStore } from 'react'
 import { addDays, todayKey } from './date'
+import type { GameInsight } from './insights'
 
 export type Platform = 'chesscom' | 'lichess' | 'outro'
 
@@ -99,6 +100,26 @@ export type State = {
   aulas: Record<string, AulaProgress>
   /** Desafios: recordes por modo ('corrida', 'sobrevivencia', 'capivarada', 'visao-w', 'visao-b') */
   desafios: Record<string, ChallengeProgress>
+  /** Raio-X: resumo de cada partida analisada (id → resumo) */
+  insights: Record<string, GameInsight>
+  /** Ciclos (método Woodpecker): conjunto fixo de puzzles refeito cada vez mais rápido */
+  ciclos: CiclosState | null
+}
+
+export type CicloRun = { cycle: number; ms: number; ok: number; total: number; date: string }
+export type CiclosState = {
+  /** ids dos puzzles do conjunto */
+  set: string[]
+  createdAt: string
+  /** ciclo atual (1, 2, 3…) */
+  cycle: number
+  /** progresso do ciclo atual */
+  idx: number
+  ok: number
+  ms: number
+  /** ordem do ciclo atual (índices do conjunto) */
+  order: number[]
+  runs: CicloRun[]
 }
 
 export type FischerProgress = { best: number; plays: number; last: number }
@@ -132,6 +153,8 @@ function initial(): State {
     calc: {},
     aulas: {},
     desafios: {},
+    insights: {},
+    ciclos: null,
   }
 }
 
@@ -178,7 +201,7 @@ export function replaceState(next: State) {
 
 export function normalize(parsed: Partial<State>): State {
   const base = initial()
-  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {}, fischer: parsed.fischer ?? {}, calc: parsed.calc ?? {}, aulas: parsed.aulas ?? {}, desafios: parsed.desafios ?? {} } as State
+  return { ...base, ...parsed, puzzle: { ...base.puzzle, ...(parsed.puzzle ?? {}) }, removed: parsed.removed ?? {}, fischer: parsed.fischer ?? {}, calc: parsed.calc ?? {}, aulas: parsed.aulas ?? {}, desafios: parsed.desafios ?? {}, insights: parsed.insights ?? {}, ciclos: parsed.ciclos ?? null } as State
 }
 
 export function subscribe(l: () => void) {

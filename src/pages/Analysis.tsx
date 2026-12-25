@@ -15,6 +15,7 @@ import { calcTip, explainMove, type Explanation } from '../lib/explain'
 import { CalcTip, ExplainBlock, LineStepper } from '../components/Explain'
 import { useLineView } from '../lib/lineview'
 import { BackButton } from '../components/BackButton'
+import { buildInsight, gameId } from '../lib/insights'
 
 type Source = 'colar' | 'online' | 'bot'
 
@@ -145,7 +146,8 @@ function Picker({ onPick }: { onPick: (pgn: string, color: Color) => void }) {
         <div>
           <h1>Análise de partidas</h1>
           <p className="muted">
-            O motor encontra seus erros. Os mais graves viram exercícios na aba <Link to="/taticas?modo=erros">Meus erros</Link>. Comece pelas
+            O motor encontra seus erros. Os mais graves viram exercícios na aba <Link to="/taticas?modo=erros">Meus erros</Link>, e cada partida
+            analisada entra no seu <Link to="/raiox">Raio-X</Link>. Comece pelas
             derrotas: procure o <em>primeiro</em> erro grave.
           </p>
         </div>
@@ -289,6 +291,20 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
     },
     [pgn],
   )
+
+  // Raio-X: guarda o resumo desta partida (e atualiza se você trocar a cor)
+  useEffect(() => {
+    if (!analysis) return
+    const id = gameId(pgn)
+    update((d) => {
+      d.insights[id] = buildInsight(analysis, myColor, id, todayKey())
+      const ids = Object.values(d.insights)
+        .sort((x, y) => y.date.localeCompare(x.date))
+        .slice(60)
+        .map((x) => x.id)
+      for (const old of ids) delete d.insights[old]
+    })
+  }, [analysis, myColor, pgn])
 
   useEffect(() => {
     run(12)

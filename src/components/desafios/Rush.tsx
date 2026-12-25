@@ -393,7 +393,7 @@ export function Rush({ mode }: { mode: RushMode }) {
               </ul>
               <p className="muted">
                 Seu recorde: <strong>{best}</strong>
-                {progress?.plays ? ` · ${progress.plays} ${progress.plays === 1 ? 'rodada' : 'rodadas'}` : ''}
+                {progress?.plays ? `, em ${progress.plays} ${progress.plays === 1 ? 'rodada' : 'rodadas'}` : ''}
               </p>
               {err && <p className="error-text">{err}</p>}
               <div className="actions">
@@ -469,7 +469,7 @@ export function Rush({ mode }: { mode: RushMode }) {
                 Encerrar
               </button>
               <span className="muted small">
-                Puzzle {puzzleNo} · rating {puzzle?.rating ?? '—'}
+                Puzzle {puzzleNo}, rating {puzzle?.rating ?? '—'}
               </span>
             </div>
           </div>

@@ -20,6 +20,7 @@ const PAGES = {
   Conta: () => import('./pages/Conta'),
   Lessons: () => import('./pages/Lessons'),
   Challenges: () => import('./pages/Challenges'),
+  Insights: () => import('./pages/Insights'),
 }
 
 // Se o site foi atualizado com o app aberto, a tela antiga pode não existir mais: recarrega uma vez.
@@ -49,6 +50,7 @@ const Calc = lazyPage(PAGES.Calc)
 const Conta = lazyPage(PAGES.Conta)
 const Lessons = lazyPage(PAGES.Lessons)
 const Challenges = lazyPage(PAGES.Challenges)
+const Insights = lazyPage(PAGES.Insights)
 
 function usePreloadPages() {
   useEffect(() => {
@@ -87,6 +89,7 @@ const MAIN: NavEntry[] = [
 const MORE: NavEntry[] = [
   { to: '/desafios', label: 'Desafios', icon: 'cronometro' },
   { to: '/analise', label: 'Análise', icon: 'analise' },
+  { to: '/raiox', label: 'Raio-X', icon: 'raiox' },
   { to: '/calculo', label: 'Cálculo', icon: 'calculo' },
   { to: '/aberturas', label: 'Aberturas', icon: 'aberturas' },
   { to: '/finais', label: 'Finais', icon: 'finais' },
@@ -184,6 +187,7 @@ function Shell({ goal }: { goal: number }) {
             <Route path="/fischer" element={<Fischer />} />
             <Route path="/calculo" element={<Calc />} />
             <Route path="/desafios" element={<Challenges />} />
+            <Route path="/raiox" element={<Insights />} />
             <Route path="/desafios/:modo" element={<Challenges />} />
             <Route path="/conta" element={<Conta />} />
             <Route path="/config" element={<Settings />} />

@@ -1,4 +1,5 @@
 import { PawnFile } from '../components/PawnFile'
+import { Mascot } from '../components/Mascot'
 import { useState } from 'react'
 import { todayKey } from '../lib/date'
 import { update, type Platform } from '../lib/store'
@@ -48,6 +49,7 @@ export default function Onboarding() {
     <main className="onboarding">
       <div className="onb-card">
         <div className="onb-hero">
+          <Mascot size={88} title="Professor Peão, seu treinador" />
           <h1>Seu treinador de xadrez</h1>
           <PawnFile start={800} rating={800} goal={1500} compact />
           <p>

@@ -130,7 +130,7 @@ export function Vision() {
                 <div className="label">{result.record ? 'Novo recorde!' : 'Fim'}</div>
                 <div className="rush-big">{result.score}</div>
                 <div className="muted">
-                  {result.score === 1 ? 'casa certa' : 'casas certas'} em 30 segundos{result.misses ? ` · ${result.misses} ${result.misses === 1 ? 'erro' : 'erros'}` : ''}
+                  {result.score === 1 ? 'casa certa' : 'casas certas'} em 30 segundos{result.misses ? `, ${result.misses} ${result.misses === 1 ? 'erro' : 'erros'}` : ''}
                 </div>
                 <p className="muted">{result.record ? (result.prev ? `Recorde anterior: ${result.prev}` : 'Sua primeira marca deste lado.') : `Seu recorde ${side === 'w' ? 'de brancas' : 'de pretas'}: ${best}`}</p>
               </>
