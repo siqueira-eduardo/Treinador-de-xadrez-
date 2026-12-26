@@ -253,7 +253,7 @@ type Retry = { status: 'trying' | 'checking' | 'wrong' | 'right' | 'revealed'; m
 function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myColor: Color; setMyColor: (c: Color) => void; onBack: () => void }) {
   useTopOnMount()
   const [depth, setDepth] = useState(12)
-  const [progress, setProgress] = useState<[number, number] | null>(null)
+  const [progress, setProgress] = useState<[number, number] | null>([0, 1])
   const [analysis, setAnalysis] = useState<GameAnalysis | null>(null)
   const [err, setErr] = useState('')
   const [cur, setCur] = useState(-1)
@@ -273,13 +273,10 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
     }
   }, [pgn])
 
-  const run = useCallback(
+  const start = useCallback(
     (d: number) => {
       const id = ++runId.current
       engine.cancel('analysis')
-      setAnalysis(null)
-      setErr('')
-      setProgress([0, 1])
       analyzeGame(pgn, { depth: d, tag: 'analysis', onProgress: (a, b) => id === runId.current && setProgress([a, b]) })
         .then((a) => {
           if (id !== runId.current) return
@@ -291,6 +288,14 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
     },
     [pgn],
   )
+
+  /** Analisa de novo com outra profundidade. */
+  function run(d: number) {
+    setAnalysis(null)
+    setErr('')
+    setProgress([0, 1])
+    start(d)
+  }
 
   // Raio-X: guarda o resumo desta partida (e atualiza se você trocar a cor)
   useEffect(() => {
@@ -307,12 +312,12 @@ function AnalysisView({ pgn, myColor, setMyColor, onBack }: { pgn: string; myCol
   }, [analysis, myColor, pgn])
 
   useEffect(() => {
-    run(12)
+    start(12)
     return () => {
       engine.cancel('analysis')
       engine.cancel('retry')
     }
-  }, [run])
+  }, [start])
 
   const plies = analysis?.plies ?? []
   const total = parsed ? parsed.game.history().length : 0

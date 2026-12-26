@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Board, type BoardMove } from '../components/Board'
 import { MoveList } from '../components/MoveList'
@@ -11,6 +11,8 @@ import { bumpDaily, update, useStore, type GameRecord } from '../lib/store'
 import { THINKING_CHECKLIST } from '../data/plan'
 import { useTopOnMount, useWakeLock } from '../lib/ui'
 import { celebrate, play } from '../lib/feedback'
+
+const START_FEN = new Chess().fen()
 
 type Phase = 'setup' | 'playing'
 type Result = { result: GameRecord['result']; reason: string }
@@ -145,7 +147,7 @@ function Game({
   const navigate = useNavigate()
   const lvl = levelByNumber(level)
   const gameRef = useRef(new Chess())
-  const [fen, setFen] = useState(gameRef.current.fen())
+  const [fen, setFen] = useState(START_FEN)
   const [sans, setSans] = useState<string[]>([])
   const [lastMove, setLastMove] = useState<[string, string] | null>(null)
   const [thinking, setThinking] = useState(false)
@@ -160,13 +162,20 @@ function Game({
   // tela acesa enquanto a partida está em andamento (celular)
   useWakeLock(!result)
 
+  // roda uma vez por partida (o componente é remontado a cada partida nova)
+  const startGame = useEffectEvent(() => {
+    const g = gameRef.current
+    const bot = `Bot nível ${level} (${lvl.name})`
+    g.setHeader('Event', 'Treino contra o bot')
+    g.setHeader('Date', todayKey().replace(/-/g, '.'))
+    g.setHeader('White', color === 'w' ? 'Você' : bot)
+    g.setHeader('Black', color === 'b' ? 'Você' : bot)
+    if (color === 'b') botTurn()
+  })
+
   useEffect(() => {
     alive.current = true
-    gameRef.current.setHeader('Event', 'Treino contra o bot')
-    gameRef.current.setHeader('Date', todayKey().replace(/-/g, '.'))
-    gameRef.current.setHeader('White', color === 'w' ? 'Você' : `Bot nível ${level} (${lvl.name})`)
-    gameRef.current.setHeader('Black', color === 'b' ? 'Você' : `Bot nível ${level} (${lvl.name})`)
-    if (color === 'b') botTurn()
+    startGame()
     return () => {
       alive.current = false
       engine.cancel('bot')

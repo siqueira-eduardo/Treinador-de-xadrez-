@@ -58,6 +58,22 @@ npm run build    # gera a pasta dist/ (site estático)
 O build em `dist/` é estático e pode ser publicado em qualquer hospedagem.
 O Stockfish é copiado de `node_modules/stockfish` para `public/engine/` automaticamente antes do `dev` e do `build`.
 
+### Testes
+
+```bash
+npx playwright install chromium   # só na primeira vez
+npm test                          # lint, lógica, conteúdo do curso e telas (cerca de 1 minuto)
+npm run test:unit                 # só lógica e conteúdo (segundos)
+npm run test:e2e                  # só as telas, em tamanho de celular
+```
+
+- `tests/unit`: sequência e folgas, junção de dois aparelhos, rating, Raio-X, banco de puzzles, e todo lance e toda seta do
+  curso, das aberturas, dos finais e das partidas do Fischer.
+- `tests/e2e`: usa o app como uma pessoa, tocando no tabuleiro (aulas, táticas, revisão, partida, análise, importação, desafios,
+  conta e uso sem internet). A nuvem, o Chess.com e o Lichess são simulados: nenhum teste acessa contas de verdade.
+- O lint falha com qualquer aviso. O GitHub roda tudo a cada envio (`.github/workflows/testes.yml`), inclusive no motor do Safari,
+  e confere se `docs/` foi gerado a partir do código atual.
+
 ### Conta e nuvem (Supabase)
 
 O login e o banco de dados usam o [Supabase](https://supabase.com) (projeto `ejgrwkvqonbexoubuknv`).

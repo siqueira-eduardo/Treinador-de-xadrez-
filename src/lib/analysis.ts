@@ -113,11 +113,11 @@ type Options = {
 
 type Eval = { cp: number; cp2: number | null; best: string | null; pv: string[] }
 
-async function evaluate(fen: string, depth: number, tag: string): Promise<Eval> {
+async function evaluate(fen: string, depth: number, tag: string, fresh: boolean): Promise<Eval> {
   const g = new Chess(fen)
   if (g.isCheckmate()) return { cp: g.turn() === 'w' ? -10000 : 10000, cp2: null, best: null, pv: [] }
   if (g.isDraw() || g.isStalemate()) return { cp: 0, cp2: null, best: null, pv: [] }
-  const r = await engine.search(fen, { depth, movetime: 4000, multipv: 2, tag })
+  const r = await engine.search(fen, { depth, movetime: 4000, multipv: 2, tag, fresh })
   const sorted = [...r.lines].sort((a, b) => a.multipv - b.multipv)
   const line = sorted[0]
   const sign = g.turn() === 'w' ? 1 : -1
@@ -172,7 +172,8 @@ export async function analyzeGame(pgn: string, opts: Options = {}): Promise<Game
 
   const evals: Eval[] = []
   for (let i = 0; i < fens.length; i++) {
-    evals.push(await evaluate(fens[i], depth, tag))
+    // começa com a memória do motor limpa: a mesma partida dá sempre a mesma nota
+    evals.push(await evaluate(fens[i], depth, tag, i === 0))
     opts.onProgress?.(i + 1, fens.length)
   }
 

@@ -7,6 +7,11 @@ export function todayKey(d = new Date()): string {
   return `${y}-${m}-${day}`
 }
 
+/** Data de hoje por extenso ("sexta-feira, 25 de dezembro"). */
+export function todayLong(): string {
+  return new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
 export function addDays(key: string, days: number): string {
   const [y, m, d] = key.split('-').map(Number)
   const dt = new Date(y, m - 1, d)

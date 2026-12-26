@@ -25,3 +25,7 @@ dist-ssr
 
 # Motor copiado do node_modules no build
 public/engine/
+
+# Resultados dos testes
+test-results
+playwright-report

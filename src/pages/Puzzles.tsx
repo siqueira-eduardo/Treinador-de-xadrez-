@@ -21,7 +21,30 @@ type Exercise =
   | { kind: 'puzzle'; puzzle: Puzzle; card?: ReviewCard }
   | { kind: 'game'; card: ReviewCard }
 
-type Status = 'loading' | 'playing' | 'checking' | 'solved' | 'failed' | 'empty'
+type Status = 'playing' | 'checking' | 'solved' | 'failed' | 'empty'
+
+/** Próximo exercício: carta vencida (modo erros) ou puzzle perto do seu rating. */
+function chooseExercise(all: Puzzle[], byId: Map<string, Puzzle>, mode: Mode, theme: string): Exercise | null {
+  const s = getState()
+  if (mode !== 'erros') {
+    const p = pickPuzzle(all, s.puzzle.rating, { theme: mode === 'tema' ? theme : undefined, seen: new Set(s.puzzle.seen) })
+    return p ? { kind: 'puzzle', puzzle: p } : null
+  }
+  const card = s.review.filter((c) => c.due <= todayKey()).sort((a, b) => a.due.localeCompare(b.due))[0]
+  if (!card) return null
+  if (card.kind === 'game') return { kind: 'game', card }
+  const p = byId.get(card.id.replace(/^p:/, '')) ?? (card.moves ? { id: card.id, fen: card.fen, moves: card.moves, rating: card.rating ?? 1000, themes: card.themes ?? [] } : null)
+  return p ? { kind: 'puzzle', puzzle: p, card } : null
+}
+
+function startFen(e: Exercise): string {
+  return e.kind === 'puzzle' ? e.puzzle.fen : e.card.fen
+}
+
+function firstMessage(e: Exercise): string {
+  if (e.kind === 'puzzle') return ''
+  return `Posição de uma partida sua. Você jogou ${e.card.label ?? 'um lance ruim'} aqui. Encontre o melhor lance para as ${sideName(new Chess(e.card.fen).turn())}.`
+}
 
 export default function Puzzles() {
   const [params, setParams] = useSearchParams()
@@ -94,11 +117,12 @@ export default function Puzzles() {
 
 function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: string }) {
   const byId = useMemo(() => new Map(all.map((p) => [p.id, p])), [all])
-  const [ex, setEx] = useState<Exercise | null>(null)
-  const [fen, setFen] = useState('')
+  const [first] = useState(() => chooseExercise(all, byId, mode, theme))
+  const [ex, setEx] = useState<Exercise | null>(first)
+  const [fen, setFen] = useState(() => (first ? startFen(first) : ''))
   const [lastMove, setLastMove] = useState<[string, string] | null>(null)
-  const [status, setStatus] = useState<Status>('loading')
-  const [msg, setMsg] = useState('')
+  const [status, setStatus] = useState<Status>(first ? 'playing' : 'empty')
+  const [msg, setMsg] = useState(() => (first ? firstMessage(first) : ''))
   const [hint, setHint] = useState<string | null>(null)
   const [wrongSq, setWrongSq] = useState<string | null>(null)
   const [delta, setDelta] = useState<number | null>(null)
@@ -138,9 +162,35 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
 
   const sync = () => setFen(gameRef.current.fen())
 
-  const next = useCallback(() => {
+  /** Põe o exercício no tabuleiro; nos puzzles, o adversário joga primeiro. */
+  const begin = useCallback((e: Exercise | null) => {
     timers.current.forEach(clearTimeout)
     timers.current = []
+    failedRef.current = false
+    recordedRef.current = false
+    stepRef.current = 0
+    if (!e) return
+    const g = new Chess(startFen(e))
+    gameRef.current = g
+    if (e.kind !== 'puzzle') return
+    timers.current.push(
+      window.setTimeout(() => {
+        const m = tryMove(g, e.puzzle.moves[0])
+        stepRef.current = 1
+        if (m) setLastMove([m.from, m.to])
+        setFen(g.fen())
+        setMsg(`Sua vez: encontre o melhor lance para as ${sideName(g.turn())}.`)
+      }, 500),
+    )
+  }, [])
+
+  // o primeiro exercício já vem no estado inicial; aqui só começa a jogada
+  useEffect(() => {
+    begin(first)
+  }, [begin, first])
+
+  function next() {
+    const e = chooseExercise(all, byId, mode, theme)
     setHint(null)
     setWrongSq(null)
     setDelta(null)
@@ -148,60 +198,14 @@ function Trainer({ all, mode, theme }: { all: Puzzle[]; mode: Mode; theme: strin
     engine.cancel('why')
     setWhy(null)
     closeLine()
-    failedRef.current = false
     setFailedShown(false)
-    recordedRef.current = false
-    const s = getState()
-    let e: Exercise | null = null
-    if (mode === 'erros') {
-      const due = s.review.filter((c) => c.due <= todayKey()).sort((a, b) => a.due.localeCompare(b.due))
-      const card = due[0]
-      if (card) {
-        if (card.kind === 'game') e = { kind: 'game', card }
-        else {
-          const p = byId.get(card.id.replace(/^p:/, '')) ?? (card.moves ? { id: card.id, fen: card.fen, moves: card.moves, rating: card.rating ?? 1000, themes: card.themes ?? [] } : null)
-          if (p) e = { kind: 'puzzle', puzzle: p, card }
-        }
-      }
-    } else {
-      const seen = new Set(s.puzzle.seen)
-      const p = pickPuzzle(all, s.puzzle.rating, { theme: mode === 'tema' ? theme : undefined, seen })
-      if (p) e = { kind: 'puzzle', puzzle: p }
-    }
+    setLastMove(null)
     setEx(e)
-    if (!e) {
-      setStatus('empty')
-      return
-    }
-    if (e.kind === 'puzzle') {
-      const g = new Chess(e.puzzle.fen)
-      gameRef.current = g
-      stepRef.current = 0
-      setLastMove(null)
-      sync()
-      setStatus('playing')
-      setMsg('')
-      later(() => {
-        const m = tryMove(g, e.puzzle.moves[0])
-        stepRef.current = 1
-        if (m) setLastMove([m.from, m.to])
-        sync()
-        setMsg(`Sua vez: encontre o melhor lance para as ${sideName(g.turn())}.`)
-      }, 500)
-    } else {
-      const g = new Chess(e.card.fen)
-      gameRef.current = g
-      stepRef.current = 0
-      setLastMove(null)
-      sync()
-      setStatus('playing')
-      setMsg(`Posição de uma partida sua. Você jogou ${e.card.label ?? 'um lance ruim'} aqui. Encontre o melhor lance para as ${sideName(g.turn())}.`)
-    }
-  }, [all, byId, mode, theme, closeLine])
-
-  useEffect(() => {
-    next()
-  }, [next])
+    setFen(e ? startFen(e) : '')
+    setStatus(e ? 'playing' : 'empty')
+    setMsg(e ? firstMessage(e) : '')
+    begin(e)
+  }
 
   function record(ok: boolean) {
     if (recordedRef.current || !ex) return

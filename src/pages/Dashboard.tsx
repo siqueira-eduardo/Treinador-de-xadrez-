@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { todayKey } from '../lib/date'
+import { todayKey, todayLong } from '../lib/date'
 import { emptyDaily, streakInfo, update, useStore, type State } from '../lib/store'
 import { WeekStrip } from '../components/WeekStrip'
 import { PHASES, THINKING_CHECKLIST, dailyTasks, phaseFor } from '../data/plan'
@@ -67,7 +67,7 @@ export default function Dashboard() {
       <header className="page-head">
         <div>
           <h1>{profile.name ? `Olá, ${profile.name}!` : 'Olá!'}</h1>
-          <p className="muted">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <p className="muted">{todayLong()}</p>
         </div>
         <div className="streak" title="Sequência de treino (as folgas seguram os dias sem treino)">
           <Icon name="fogo" size={18} /> <strong>{streak}</strong> {streak === 1 ? 'dia' : 'dias'}

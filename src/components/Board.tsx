@@ -34,7 +34,7 @@ type Props = {
 const PIECE_NAME: Record<string, string> = { K: 'Rei', Q: 'Dama', R: 'Torre', B: 'Bispo', N: 'Cavalo', P: 'Peão' }
 
 /** Peças com nome para leitores de tela ("Cavalo branco em f3"). */
-export const LABELED_PIECES = Object.fromEntries(
+const LABELED_PIECES = Object.fromEntries(
   Object.entries(defaultPieces).map(([key, Svg]) => {
     const name = `${PIECE_NAME[key[1]]} ${key[0] === 'w' ? 'branco' : 'preto'}`.replace(/^(Dama|Torre) branco/, '$1 branca').replace(/^(Dama|Torre) preto/, '$1 preta')
     const Labeled = (props?: { fill?: string; square?: string; svgStyle?: CSSProperties }) => (
