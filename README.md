@@ -66,6 +66,7 @@ da aula mudar, o áudio antigo deixa de tocar.
 
 ```bash
 node --experimental-strip-types scripts/narracao.mjs roteiro.json   # o que falta gravar
+python scripts/narracao_base.py roteiro.json pt_BR-cadu-medium.onnx base  # leitura de base, para converter com RVC
 node --experimental-strip-types scripts/narracao.mjs --lista        # publica os MP3 que estão na pasta
 ```
 

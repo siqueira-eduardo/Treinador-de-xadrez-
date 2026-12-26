@@ -4,7 +4,8 @@ import { Chess } from './chess'
 import type { Lesson, LessonStep } from '../data/lessons'
 
 const PIECE: Record<string, string> = { K: 'rei', Q: 'dama', R: 'torre', B: 'bispo', N: 'cavalo' }
-const FILE: Record<string, string> = { a: 'á', b: 'bê', c: 'cê', d: 'dê', e: 'é', f: 'efe', g: 'gê', h: 'agá' }
+// a letra E fica maiúscula para a voz não confundir com o verbo ("é um alvo")
+const FILE: Record<string, string> = { a: 'á', b: 'bê', c: 'cê', d: 'dê', e: 'E', f: 'efe', g: 'gê', h: 'agá' }
 const RANK = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito']
 const say = (s: string) => (s.length === 2 ? `${FILE[s[0]]} ${RANK[Number(s[1])]}` : (FILE[s] ?? RANK[Number(s)]))
 const END: Record<string, string> = { '+': ', xeque', '#': ', xeque-mate', '': '' }

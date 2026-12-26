@@ -6,15 +6,15 @@ import { clipKey, lessonClips, spoken } from '../../src/lib/spoken'
 
 const cases: [string, string][] = [
   ['...Bxf6+ ganha', 'Bispo captura efe seis, xeque ganha'],
-  ['1.Nxe5 Nxe5 2.Nxe5: um peão', 'Cavalo captura é cinco, cavalo captura é cinco, cavalo captura é cinco: um peão'],
+  ['1.Nxe5 Nxe5 2.Nxe5: um peão', 'Cavalo captura E cinco, cavalo captura E cinco, cavalo captura E cinco: um peão'],
   ['Qxf7#. Fim', 'Dama captura efe sete, xeque-mate. Fim'],
-  ['Se gxf6, vem e8=Q+', 'Se peão de gê captura efe seis, vem é oito e vira dama, xeque'],
+  ['Se gxf6, vem e8=Q+', 'Se peão de gê captura efe seis, vem E oito e vira dama, xeque'],
   ['**O-O-O** ou O-O', 'Roque grande ou roque pequeno'],
   ['se axb6, c6!! O rei', 'Se peão de á captura bê seis, cê seis. O rei'],
   ['dama 9. O rei', 'Dama 9. O rei'],
   ['Mate em 1. O bispo', 'Mate em 1. O bispo'],
   ['f6/f3 e d2–f1', 'Efe seis ou efe três e dê dois, efe um'],
-  ['a 8ª fileira, a coluna e, as colunas a e h', 'A oitava fileira, a coluna é, as colunas á e agá'],
+  ['a 8ª fileira, a coluna e, as colunas a e h', 'A oitava fileira, a coluna E, as colunas á e agá'],
   ['quem defende h7? O rei', 'Quem defende agá sete? O rei'],
   ['Rei + torre = mate', 'Rei mais torre: mate'],
   ['Rad1 e Nbd7', 'Torre de á dê um e cavalo de bê dê sete'],
