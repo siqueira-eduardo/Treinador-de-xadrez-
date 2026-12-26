@@ -6,6 +6,7 @@ import { FISCHER_GAMES } from '../../src/data/fischer'
 import { LESSONS, MODULES, type LessonStep } from '../../src/data/lessons'
 import { OPENING_LESSONS } from '../../src/data/openingLessons'
 import { OPENINGS } from '../../src/data/openings'
+import { THEMES } from '../../src/data/themes'
 import { Chess, type Square } from '../../src/lib/chess'
 
 type Setup = { fen?: string; setup?: string[] }
@@ -20,6 +21,11 @@ test('ids únicos e aulas ligadas a módulos que existem', () => {
   for (const list of [LESSONS, OPENINGS, ENDGAMES, FISCHER_GAMES]) expect(new Set(list.map((x) => x.id)).size).toBe(list.length)
   const mods = new Set(MODULES.map((m) => m.id))
   for (const l of LESSONS) expect(mods.has(l.module as 1 | 2 | 3), l.id).toBe(true)
+})
+
+test('cada tema tem nome próprio', () => {
+  const names = Object.values(THEMES).map((t) => t.name)
+  expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([])
 })
 
 for (const lesson of LESSONS) {
@@ -43,6 +49,7 @@ for (const lesson of LESSONS) {
         return
       }
       if (st.kind === 'demo') {
+        if (st.fen) expect(g.inCheck(), `${at}: o exemplo começa com o rei em xeque`).toBe(false)
         for (const m of st.moves) expect(() => g.move(m), `${at}: ${m}`).not.toThrow()
         expect(st.notes.length, `${at}: uma explicação por lance`).toBe(st.moves.length)
         return

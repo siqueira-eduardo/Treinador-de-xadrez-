@@ -77,11 +77,11 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'Mesmo esquema da Giuoco: roque, Re1, c3 e depois d4.',
       'Preserve o bispo das casas brancas: se ele for atacado, recue (c2 é a casa ideal).',
     ],
-    plan: ['Nbd2–f1–g3 para reforçar o lado do rei.', 'h3 e d4 quando estiver pronto.', 'O bispo em c2 apoia e4 e, depois de d4, mira h7.'],
+    plan: ['Nbd2–f1–g3 para reforçar o lado do rei.', 'h3 e d4 quando estiver pronto.', 'O bispo em c2 apoia e4 e, quando esse peão avançar para e5, mira h7.'],
     mistakes: [
       'Jogar 4.Ng5 sem conhecer a teoria: as pretas têm 4...d5 e 5...Na5 com bom jogo.',
       'Deixar ...Na5 trocar o bispo de c4 por um cavalo.',
-      'Mexer o cavalo de f3 sem antes proteger e4.',
+      'Esquecer de c3: sem ele, depois de ...Na5 e ...b5 o seu bispo não tem a casa c2.',
     ],
     notes: {
       0: 'Ocupa o centro.',
@@ -169,7 +169,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'Os peões d4 e e5 tiram casas das peças pretas.',
       'Desenvolva com ameaças: Bc4 ataca o cavalo, Bb5 crava o de c6.',
     ],
-    plan: ['Rocar e proteger e5 (Qe2, Bf4).', 'Se as pretas trocarem em e5, recapture e use a coluna d.', 'Nc3 e Re1 completam o desenvolvimento.'],
+    plan: ['Rocar e proteger e5 (Qe2, Bf4).', 'Se as pretas trocarem em e5, recapture com o cavalo (Nxe5). Com dxe5, vem ...Qxd1+ e você perde o roque.', 'Nc3 e Re1 completam o desenvolvimento.'],
     mistakes: [
       'Perseguir o cavalo com peões demais: o centro fica fraco.',
       'Deixar e5 cair: ele é a ponta da sua corrente.',
@@ -213,14 +213,15 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'Ataque do lado para onde seus peões apontam: a ala do rei.',
     ],
     plan: [
-      'Bd3 ou Be2 e roque; depois o cavalo vai para g3 ou e3.',
-      'b4 para ganhar espaço na ala da dama se as pretas fecharem com ...c4.',
+      'Be2 (ou g3) e roque; depois o cavalo vai por f1 para g3 ou e3.',
+      'Com o peão preto em c4, o avanço certo na ala da dama é b3, para abrir linhas (se ...Na5 não impedir).',
       'Ataque com Qg4, h4–h5 ou Ng5 quando o rei preto rocar pequeno.',
     ],
     mistakes: [
+      'Bd3?? ou Nb3?? depois de ...c4: o peão de c4 ataca essas duas casas e você perde a peça.',
       'Deixar d4 cair: sem ele, e5 fica solto.',
       'Trocar em c5 cedo sem motivo: a corrente perde a base.',
-      'Defender b2 com a dama e ficar passivo: use a3 e b4.',
+      'Defender b2 com a dama e ficar passivo. Se as pretas não fecharem com ...c4, a3 e b4 ganham espaço.',
     ],
     notes: {
       0: 'Ocupa o centro.',
@@ -235,7 +236,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       9: 'A dama ataca b2 e pressiona d4.',
       10: 'Prepara b4 para ganhar espaço na ala da dama. (b2 continua defendido pelo bispo de c1.)',
       11: 'As pretas fecham a ala da dama e ganham espaço.',
-      12: 'Desenvolve sem bloquear o peão de c3; o cavalo pode ir para f1–g3 ou b3.',
+      12: 'Desenvolve sem bloquear o peão de c3; o cavalo pode ir para f1 e, de lá, para g3 ou e3. (b3 não serve: o peão de c4 captura.)',
     },
     hints: {
       0: 'Ocupe o centro.',
@@ -339,7 +340,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
     mistakes: [
       'Pegar e4 com ...Nxe4 sem calcular: Re1 ou d4 costumam recuperar o peão com vantagem.',
       'Deixar Ng5 atacar f7 sem defesa (prepare ...h6 ou o roque).',
-      'Não dar casa de fuga ao bispo e perdê-lo para b4 ou d4–d5.',
+      'Não dar casa de fuga ao bispo: b4 e depois a4–a5 podem prendê-lo em b6.',
     ],
     notes: {
       0: 'As brancas ocupam o centro.',
@@ -431,6 +432,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
     ],
     plan: ['...d6 e roque, ou ...d5 para abrir o jogo.', '...Bxd4 quando ganhar tempo ou estragar os peões brancos.', 'Use a dama em g6 contra e4 e g2.'],
     mistakes: [
+      'Se as brancas rocarem, pegar e4 com a dama: Nd2 e Bh5 atacam a dama e ganham muito tempo. Jogue ...d6 antes.',
       'Esquecer que, depois de ...Qf6, o cavalo de d4 pode pular para b5 atacando c7.',
       'Trocar em d4 cedo e perder o par de bispos sem motivo.',
       'Deixar a dama sem casas: ela é forte, mas pode ser atacada (Nf5, Bh5).',
@@ -473,7 +475,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'Depois de ...g6, ...Nf6 ataca a dama de novo: desenvolver com ganho de tempo.',
       'No fim, você está mais desenvolvido que as brancas.',
     ],
-    plan: ['Roque pequeno e ...Nd4 atacando a dama e c2.', '...Be6 para trocar o bispo de c4, que mira f7.', 'Abrir o centro com ...d5 quando estiver tudo pronto.'],
+    plan: ['Roque pequeno. Se a dama sair de f3, ...Nb4 ataca c2.', '...Be6 ou ...Na5 para trocar o bispo de c4, que mira f7.', 'Abrir o centro com ...d5 quando estiver tudo pronto.'],
     mistakes: [
       '2...g6?? perde a torre: 3.Qxe5+ dá xeque e ataca h8 ao mesmo tempo.',
       '3...Nf6?? (com o bispo em c4) leva 4.Qxf7#.',
@@ -483,7 +485,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       0: 'As brancas ocupam o centro.',
       1: 'Resposta no centro.',
       2: 'A dama sai cedo e ataca e5 (e mira f7).',
-      3: 'Defende e5, que a dama atacava. Cuidado: 2...Nf6?? ou 2...g6?? perdem material para Qxe5+.',
+      3: 'Defende e5, que a dama atacava. Cuidado: 2...g6?? perde a torre (Qxe5+ ataca h8), e 2...Nf6 entrega o peão de e5.',
       4: 'Agora a ameaça é Qxf7#!',
       5: 'Ataca a dama e fecha a diagonal h5–f7. Agora Qxf7 não é mate.',
       6: 'A dama mira f7 de novo: a ameaça de mate voltou.',
@@ -615,7 +617,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'Não conte com a armadilha: o lance natural das pretas é ...Nf6 ou ...Nc6, e aí ela não funciona.',
     ],
     mistakes: [
-      'Jogar Nxe5 quando as pretas podem simplesmente pegar a dama sem levar mate: você perde a dama.',
+      'Jogar Nxe5 quando as pretas já têm ...Nc6 ou ...Nf6. Com o cavalo em c6, ele captura em e5 e defende o bispo de g4: você perde uma peça.',
       'Esquecer de checar se o mate funciona: conte as casas de fuga do rei.',
       'Achar que a cravada impede qualquer lance do cavalo.',
     ],
@@ -659,7 +661,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'Procure lances intermediários sempre que uma troca parecer obrigatória.',
     ],
     mistakes: [
-      'Depois de Bxd8, recapturar com ...Kxd8 na hora: você perde a dama por pouco. Primeiro o xeque ...Bb4+!',
+      'Depois de Bxd8, recapturar com ...Kxd8 na hora: você terá trocado a dama por só duas peças leves. Primeiro o xeque ...Bb4+!',
       'Ter medo de "perder a dama": às vezes entregá-la é o lance mais forte.',
       'Esquecer o plano normal quando as brancas não caem: ...Be7, roque e ...c6.',
     ],
@@ -707,7 +709,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
     plan: [
       'd4 para abrir mais linhas contra o rei.',
       'Roque e Re1+ para trazer a torre.',
-      'Contra 5...Na5 (a defesa correta), jogue 6.Bb5+ c6 7.dxc6 bxc6 8.Be2 e fique com um peão a mais.',
+      'Contra 5...Na5 (a defesa correta), jogue 6.Bb5+ c6 7.dxc6 bxc6 8.Be2: você tem um peão a mais, mas as pretas se desenvolvem rápido. O jogo é equilibrado.',
     ],
     mistakes: [
       'Jogar Ng5 contra 3...Bc5: a dama preta captura o cavalo (...Qxg5).',
@@ -725,10 +727,10 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       7: 'As pretas fecham a diagonal do bispo com ...d5.',
       8: 'Captura.',
       9: '5...Nxd5? é o erro comum.',
-      10: 'Sacrifício do cavalo! O rei preto é puxado para fora.',
+      10: 'Sacrifício do cavalo! Ele ataca a dama e a torre ao mesmo tempo, então o rei preto precisa capturar.',
       11: 'O rei captura.',
       12: 'Xeque e ataque duplo no cavalo de d5.',
-      13: 'O rei precisa defender o cavalo de d5.',
+      13: 'A melhor defesa: o rei protege o cavalo de d5. (Com ...Kg8, Bxd5+ leva a mate; com ...Ke8, o cavalo cai.)',
       14: 'Mais uma peça atacando d5: o ataque branco é fortíssimo.',
     },
     hints: {
@@ -770,8 +772,8 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       5: 'Lance duvidoso, mas armadilha muito comum em partidas rápidas.',
       6: 'As brancas "ganham" um peão…',
       7: 'Ataca o cavalo e o peão de g2.',
-      8: 'O cavalo ataca a dama e a torre de h8 ao mesmo tempo (garfo). Parece ótimo para as brancas…',
-      9: '…mas a dama ignora o garfo e captura g2: agora a torre de h1 está atacada.',
+      8: 'O cavalo ataca a dama e a torre de h8 ao mesmo tempo (garfo). Parece ótimo, mas é o erro decisivo: 5.Bxf7+ ainda segurava a posição.',
+      9: 'A dama ignora o garfo e captura g2: agora a torre de h1 está atacada.',
       10: 'A torre foge.',
       11: 'Xeque! O peão de e4 cai com xeque.',
       12: 'A única defesa: o bispo bloqueia.',
@@ -795,6 +797,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'Bxc6 entrega o par de bispos, mas deixa as pretas com peões dobrados na coluna c.',
       'Na ala do rei, as brancas têm 4 peões contra 3: só elas conseguem criar um peão passado.',
       'Por isso, trocas são boas para as brancas: troque as damas e vá para o final.',
+      'O preço: as pretas ficam com o par de bispos. Não abra o jogo sem motivo.',
     ],
     plan: [
       'Leve o rei para o centro (f2–e3) assim que as damas saírem.',
@@ -803,7 +806,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
     ],
     mistakes: [
       '5.Nxe5? logo depois de Bxc6: ...Qd4! recupera o peão com boa posição. Primeiro o roque.',
-      'Recapturar em d4 com a dama: as pretas ganham tempo atacando-a.',
+      'Recapturar em d4 com a dama: depois de ...Qxd4 e Nxd4, as pretas jogam ...Bd7 e ...O-O-O e ganham tempo atacando o cavalo.',
       'Evitar a troca de damas: o plano do Fischer depende do final.',
     ],
     notes: {
@@ -1000,7 +1003,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'h3 pergunta ao bispo: se ele trocar, as brancas ficam com o par de bispos.',
       'Jogo lento e sólido: d3, g3, Bg2 e roque.',
     ],
-    plan: ['Bg2 e roque; depois Ne2 ou a3, conforme o plano das pretas.', 'Abrir a posição (e5 ou exd5) para os bispos trabalharem.', 'No final, o par de bispos costuma valer mais.'],
+    plan: ['Bg2 e roque; depois Ne2 ou a3, conforme o plano das pretas.', 'Quando estiver desenvolvido, abra a posição (exd5 ou f4–f5) para os bispos trabalharem.', 'No final, o par de bispos costuma valer mais.'],
     mistakes: [
       'Jogar d4 cedo e sair do esquema.',
       'Deixar o bispo preto em g4 cravando o cavalo sem perguntar.',
@@ -1060,7 +1063,7 @@ export const OPENING_LESSONS: Record<string, OpeningLesson> = {
       'Pegar o peão custa tempo: as brancas ganham desenvolvimento.',
       'Em a3, a dama fica segura e ainda incomoda (a2, c3).',
     ],
-    plan: ['...Nc6, ...Be7 e ...Nbd7, com cuidado com e5 e f5.', 'Defender primeiro e contra-atacar depois: o peão a mais pesa no final.', 'Trocar as damas é ótimo para as pretas.'],
+    plan: ['...Nc6 (ou ...Nbd7) e ...Be7, com cuidado com e5 e f5.', 'Defender primeiro e contra-atacar depois: o peão a mais pesa no final.', 'Trocar as damas é ótimo para as pretas.'],
     mistakes: [
       'Pegar o peão sem saber a defesa: as brancas têm vários sacrifícios.',
       'Deixar a dama ficar presa (cuidado com Nb3 e Rb3).',

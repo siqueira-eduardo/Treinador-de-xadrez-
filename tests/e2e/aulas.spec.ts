@@ -39,8 +39,8 @@ async function playLesson(page: Page, lesson: Lesson) {
   return exercises
 }
 
-for (const id of ['pecas-penduradas', 'garfo', 'mate-em-2']) {
-  const lesson = LESSONS.find((l) => l.id === id)!
+for (const lesson of LESSONS) {
+  const id = lesson.id
   test(`aula "${lesson.title}" do começo ao fim, só com acertos`, async ({ page, open }) => {
     await open('/aulas/' + id)
     await page.getByRole('button', { name: 'Começar a aula' }).click()

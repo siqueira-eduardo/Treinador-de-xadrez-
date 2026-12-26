@@ -53,19 +53,19 @@ export const THEMES: Record<string, ThemeInfo> = {
   hookMate: { name: 'Mate do gancho', desc: 'Torre, cavalo e peão coordenados.' },
   bodenMate: { name: 'Mate de Boden', desc: 'Dois bispos em diagonais cruzadas dão mate.' },
   doubleBishopMate: { name: 'Mate dos dois bispos', desc: 'Dois bispos em diagonais adjacentes dão mate.' },
-  cornerMate: { name: 'Mate no canto', desc: 'Rei preso no canto.' },
-  dovetailMate: { name: 'Mate da cauda de andorinha', desc: 'Dama dá mate com o rei bloqueado pelas próprias peças.' },
+  cornerMate: { name: 'Mate no canto', desc: 'Torre ou dama prende o rei no canto e o cavalo dá mate.' },
+  dovetailMate: { name: 'Mate de Cozio (cauda de pomba)', desc: 'A dama encosta na diagonal do rei, e as duas casas de fuga estão ocupadas pelas peças dele.' },
   enPassant: { name: 'En passant', desc: 'A captura especial de peão en passant.' },
   underPromotion: { name: 'Subpromoção', desc: 'Promova para algo que não seja dama.' },
   castling: { name: 'Roque', desc: 'O roque é o lance-chave.' },
   collinearMove: { name: 'Lance colinear', desc: 'Lance ao longo da mesma linha da peça atacada.' },
   morphysMate: { name: 'Mate de Morphy', desc: 'Bispo dá mate com apoio de torre.' },
   blindSwineMate: { name: 'Mate dos porcos cegos', desc: 'Duas torres na sétima fileira.' },
-  swallowstailMate: { name: 'Mate da cauda de andorinha', desc: 'Dama dá mate apoiada, com o rei bloqueado.' },
+  swallowstailMate: { name: 'Mate da cauda de andorinha', desc: 'A dama dá mate de frente, e as duas casas atrás do rei, na diagonal, estão ocupadas pelas peças dele.' },
   killBoxMate: { name: 'Mate da caixa', desc: 'Torre e dama fecham o rei numa caixa.' },
   triangleMate: { name: 'Mate do triângulo', desc: 'Dama e torre formam um triângulo em volta do rei.' },
   vukovicMate: { name: 'Mate de Vukovic', desc: 'Torre e cavalo, com o rei na borda.' },
-  balestraMate: { name: 'Mate da balestra', desc: 'Bispo e dama dão mate juntos.' },
+  balestraMate: { name: 'Mate da balestra', desc: 'O bispo dá o mate e a dama fecha as casas de fuga.' },
 }
 
 export function themeName(t: string): string {

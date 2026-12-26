@@ -85,7 +85,7 @@ export const ENDGAMES: EndgameLesson[] = [
     intro: 'Os reis estão em oposição e é a SUA vez — normalmente isso seria ruim. Mas você tem um lance de peão de reserva!',
     steps: [
       'Jogue o peão uma casa só (e3): agora a vez é do adversário e você ganhou a oposição.',
-      'O rei adversário é obrigado a ceder; o seu avança pelo lado (casas-chave: d6, e6, f6 para o peão de e4).',
+      'O rei adversário é obrigado a ceder; o seu avança pelo lado (casas-chave para o peão em e3: d5, e5 e f5).',
       'Leve o rei às casas-chave ANTES de empurrar o peão.',
     ],
   },
@@ -127,7 +127,7 @@ export const ENDGAMES: EndgameLesson[] = [
     maxMoves: 20,
     intro: 'O final de torres mais importante para vencer. O peão está na 7ª e o seu rei na frente dele, mas preso.',
     steps: [
-      'Afaste o rei inimigo com um xeque lateral (Rd1+) para liberar o caminho.',
+      'Afaste o rei inimigo com um xeque na coluna d (Rd1+) para liberar o caminho.',
       'Leve a torre para a 4ª fileira (Rd4!): esta é a "ponte".',
       'Saia com o rei; quando a torre inimiga der xeques, aproxime o rei e bloqueie com a sua torre na 4ª fileira.',
       'Promova o peão.',
