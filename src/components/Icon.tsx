@@ -16,6 +16,8 @@ export type IconName =
   | 'dica'
   | 'trofeu'
   | 'fechar'
+  | 'voz'
+  | 'mudo'
   | 'inicio'
   | 'anterior'
   | 'proximo'
@@ -110,6 +112,8 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   fechar: <path d="M6 6l12 12M18 6 6 18" />,
+  voz: <path d="M4.5 9.5v5h3.2l4.8 4v-13l-4.8 4zM16 9.2a4 4 0 0 1 0 5.6M18.6 6.6a7.6 7.6 0 0 1 0 10.8" />,
+  mudo: <path d="M4.5 9.5v5h3.2l4.8 4v-13l-4.8 4zM16 9.8l4.4 4.4M20.4 9.8 16 14.2" />,
   inicio: <path d="M17 5.5 10.5 12l6.5 6.5M7 5.5v13" />,
   anterior: <path d="M14.5 5.5 8 12l6.5 6.5" />,
   proximo: <path d="M9.5 5.5 16 12l-6.5 6.5" />,

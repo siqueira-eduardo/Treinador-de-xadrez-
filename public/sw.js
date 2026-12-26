@@ -1,6 +1,6 @@
 // Service worker: deixa o treinador abrir e funcionar sem internet.
 // - Página (HTML): busca na rede primeiro (para receber atualizações) e usa a cópia salva se estiver offline.
-// - Arquivos com hash em /assets/: nunca mudam, então vêm da cópia salva.
+// - Arquivos com hash em /assets/ e áudios da narração: nunca mudam, então vêm da cópia salva.
 // - Motor, puzzles e ícones: usa a cópia salva e atualiza em segundo plano.
 const CACHE = 'treinador-v1'
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './favicon.svg']
@@ -97,6 +97,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return // Supabase, Chess.com, Lichess: sempre pela rede
   if (req.mode === 'navigate') return event.respondWith(networkFirst(req, event))
-  if (url.pathname.includes('/assets/')) return event.respondWith(cacheFirst(req))
+  if (url.pathname.includes('/assets/') || url.pathname.endsWith('.mp3')) return event.respondWith(cacheFirst(req))
   event.respondWith(staleWhileRevalidate(req, event))
 })

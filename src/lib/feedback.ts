@@ -2,7 +2,7 @@
 // funcionam sem internet e não dependem de arquivos de terceiros.
 import { useSyncExternalStore } from 'react'
 
-export type Prefs = { som: boolean; vibrar: boolean }
+export type Prefs = { som: boolean; vibrar: boolean; narrar: boolean }
 
 const KEY = 'treinador-prefs'
 const listeners = new Set<() => void>()
@@ -10,9 +10,9 @@ let prefs: Prefs = readPrefs()
 
 function readPrefs(): Prefs {
   try {
-    return { som: true, vibrar: true, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>) }
+    return { som: true, vibrar: true, narrar: false, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>) }
   } catch {
-    return { som: true, vibrar: true }
+    return { som: true, vibrar: true, narrar: false }
   }
 }
 

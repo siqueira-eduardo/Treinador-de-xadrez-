@@ -58,6 +58,17 @@ npm run build    # gera a pasta dist/ (site estático)
 O build em `dist/` é estático e pode ser publicado em qualquer hospedagem.
 O Stockfish é copiado de `node_modules/stockfish` para `public/engine/` automaticamente antes do `dev` e do `build`.
 
+### Narração das aulas
+
+O botão de alto-falante aparece na aula quando há áudio em `public/narracao/`. O roteiro falado sai do próprio texto
+(`src/lib/spoken.ts` troca "Bxf6+" por "bispo captura efe seis, xeque") e cada trecho é um MP3 com nome próprio: se o texto
+da aula mudar, o áudio antigo deixa de tocar.
+
+```bash
+node --experimental-strip-types scripts/narracao.mjs roteiro.json   # o que falta gravar
+node --experimental-strip-types scripts/narracao.mjs --lista        # publica os MP3 que estão na pasta
+```
+
 ### Testes
 
 ```bash

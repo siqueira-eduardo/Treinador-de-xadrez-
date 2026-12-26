@@ -15,6 +15,8 @@ import { THEMES, themeName } from '../data/themes'
 import { LESSONS, MODULES, type DemoStep, type Lesson, type LessonStep, type PracticeStep, type TextStep, type TryStep } from '../data/lessons'
 import { BackButton } from '../components/BackButton'
 import { celebrate, play } from '../lib/feedback'
+import { useNarration, useNarrationToggle } from '../lib/narration'
+import { lessonClips, stepClips } from '../lib/spoken'
 import { PlayPosition } from '../components/PlayPosition'
 import { miniFromPuzzle } from '../lib/playSources'
 
@@ -217,6 +219,9 @@ function Player({ lesson }: { lesson: Lesson }) {
   const [mini, setMini] = useState(false)
   const scores = useRef<Record<number, [number, number]>>({})
   const saved = useRef(false)
+  const clips = useMemo(() => lessonClips(lesson), [lesson])
+  const voice = useNarrationToggle(clips)
+  useNarration(idx >= steps.length && !mini ? clips[clips.length - 1] : null)
   const [resumeAt, setResumeAt] = useState(() => {
     const i = readPos()[lesson.id] ?? 0
     return i > 0 && i < steps.length ? i : 0
@@ -269,6 +274,11 @@ function Player({ lesson }: { lesson: Lesson }) {
             {st ? `: ${KIND[st.kind].toLowerCase()}` : ''}
           </p>
         </div>
+        {voice.ready && (
+          <button className="btn ghost icon-btn" onClick={voice.toggle} aria-pressed={voice.on} aria-label="Narração">
+            <Icon name={voice.on ? 'voz' : 'mudo'} />
+          </button>
+        )}
       </header>
       {idx >= 0 && (
         <div className="step-bar" role="progressbar" aria-label="Progresso da aula" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.min(idx, steps.length)}>
@@ -450,6 +460,7 @@ function TextView({ st, onNext, onBack }: { st: TextStep; onNext: () => void; on
     const last = h[h.length - 1]
     return { fen: g.fen(), last: last ? ([last.from, last.to] as [string, string]) : null }
   }, [st])
+  useNarration(useMemo(() => stepClips(st)[0], [st]))
   const card = (
     <div className="card aula-card">
       <div className="label">Explicação</div>
@@ -492,6 +503,8 @@ function DemoView({ st, onNext, onBack }: { st: DemoStep; onNext: () => void; on
   const [k, setK] = useState(0)
   const total = st.moves.length
   const mySide = st.flip ? 'b' : 'w'
+  const clips = useMemo(() => stepClips(st), [st])
+  useNarration(clips[k])
   return (
     <div className="train-layout">
       <div className="board-col">
@@ -564,13 +577,19 @@ function trySpec(st: TryStep): ExerciseSpec {
 
 function TryView({ st, onDone, onNext }: { st: TryStep; onDone: (ok: boolean) => void; onNext: () => void }) {
   const spec = useMemo(() => trySpec(st), [st])
+  const clips = useMemo(() => stepClips(st), [st])
+  const [done, setDone] = useState(false)
+  useNarration(clips[done ? 1 : 0])
   return (
     <Exercise
       spec={spec}
       title={st.title}
       prompt={st.prompt}
       success={<Rich text={st.success} />}
-      onDone={onDone}
+      onDone={(ok) => {
+        setDone(true)
+        onDone(ok)
+      }}
       next={
         <button className="btn primary" onClick={onNext}>
           Continuar
@@ -586,6 +605,7 @@ function PracticeView({ st, module, onFinish }: { st: PracticeStep; module: numb
   const [err, setErr] = useState('')
   const [k, setK] = useState(0)
   const [results, setResults] = useState<boolean[]>([])
+  useNarration(useMemo(() => (k === 0 && !results.length ? stepClips(st)[0] : null), [st, k, results.length]))
 
   useEffect(() => {
     loadPuzzles()
