@@ -1,0 +1,54 @@
+# A cada envio: tipos, lint, conteúdo do curso, e o app inteiro testado em Chromium e no motor do Safari.
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Lógica e conteúdo
+        run: npm run test:unit
+      - name: O site publicado (docs/) corresponde ao código
+        run: |
+          npm run build:pages
+          if [ -n "$(git status --porcelain docs)" ]; then
+            git status --short docs
+            echo "::error::docs/ está desatualizado. Rode npm run build:pages e envie o resultado."
+            exit 1
+          fi
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - name: App no celular (Chromium)
+        run: npx playwright test --project=iphone --project=android
+      - name: App no celular (Safari)
+        if: ${{ !cancelled() }}
+        run: npx playwright test --project=safari
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/safari
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: relatorio
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
