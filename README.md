@@ -62,14 +62,15 @@ O Stockfish é copiado de `node_modules/stockfish` para `public/engine/` automat
 
 ```bash
 npx playwright install chromium   # só na primeira vez
-npm test                          # lint, lógica, conteúdo do curso e telas (cerca de 1 minuto)
+npm test                          # lint, lógica, conteúdo do curso e telas (cerca de 2 minutos)
 npm run test:unit                 # só lógica e conteúdo (segundos)
 npm run test:e2e                  # só as telas, em tamanho de celular
 ```
 
 - `tests/unit`: sequência e folgas, junção de dois aparelhos, rating, Raio-X, banco de puzzles, e todo lance e toda seta do
-  curso, das aberturas, dos finais e das partidas do Fischer.
-- `tests/e2e`: usa o app como uma pessoa, tocando no tabuleiro (aulas, táticas, revisão, partida, análise, importação, desafios,
+  curso, das aberturas, dos finais e das partidas do Fischer. O Stockfish também joga o conteúdo: a resposta de cada exercício
+  precisa ser a melhor (ou quase), "Mate em N" precisa ser forçado e nenhuma abertura pode terminar pior para quem treina.
+- `tests/e2e`: usa o app como uma pessoa, tocando no tabuleiro (as 15 aulas inteiras, táticas, revisão, partida, análise, importação, desafios,
   conta e uso sem internet). A nuvem, o Chess.com e o Lichess são simulados: nenhum teste acessa contas de verdade.
 - O lint falha com qualquer aviso. O GitHub roda tudo a cada envio (`.github/workflows/testes.yml`), inclusive no motor do Safari,
   e confere se `docs/` foi gerado a partir do código atual.
